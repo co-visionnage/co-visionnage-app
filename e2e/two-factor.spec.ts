@@ -25,7 +25,6 @@ async function enableTwoFactor(page: import('@playwright/test').Page) {
   await page
     .getByPlaceholder('Код из приложения')
     .fill(await totpCode(secret!));
-  await page.getByRole('button', { name: 'Подтвердить и включить' }).click();
 
   const codes = page.getByTestId('backup-codes').getByRole('listitem');
   await expect(codes).toHaveCount(10);
@@ -57,7 +56,6 @@ test.describe('two-factor authentication', () => {
     await page
       .getByPlaceholder('Код из приложения или резервный')
       .fill(backupCodes[0]);
-    await page.getByRole('button', { name: 'Подтвердить' }).click();
     await expect(page.getByText('E2E TwoFactor')).toBeVisible();
 
     await waitForLetter(email, { subject: 'вошли с резервным кодом' });
@@ -71,7 +69,6 @@ test.describe('two-factor authentication', () => {
     await page
       .getByPlaceholder('Код из приложения или резервный')
       .fill(backupCodes[0]);
-    await page.getByRole('button', { name: 'Подтвердить' }).click();
     await expect(page.getByText('Неверный код')).toBeVisible();
   });
 
@@ -103,14 +100,12 @@ test.describe('two-factor authentication', () => {
     await page
       .getByPlaceholder('Код из приложения или резервный')
       .fill(oldCodes[0]);
-    await page.getByRole('button', { name: 'Подтвердить' }).click();
     await expect(page.getByText('Неверный код')).toBeVisible();
 
     // ...a new one does.
     await page
       .getByPlaceholder('Код из приложения или резервный')
       .fill(newCodes[0]);
-    await page.getByRole('button', { name: 'Подтвердить' }).click();
     await expect(page.getByText('E2E Regen')).toBeVisible();
   });
 
