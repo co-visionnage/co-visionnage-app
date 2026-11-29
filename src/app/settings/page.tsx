@@ -14,7 +14,7 @@ import { getCurrentUser } from '@/shared/api/go/session';
 import { AuthPageLayout } from '@/shared/ui/AuthPageLayout';
 
 export const metadata: Metadata = {
-  title: 'Настройки | Наши Сериалы',
+  title: 'Настройки аккаунта | Наши Сериалы',
   robots: { index: false },
 };
 
@@ -23,7 +23,7 @@ export default async function SettingsPage() {
 
   if (!user) {
     return (
-      <AuthPageLayout title='Настройки'>
+      <AuthPageLayout title='Настройки аккаунта'>
         <p className='mb-6 text-lg font-bold'>
           Войдите, чтобы открыть настройки аккаунта.
         </p>
@@ -48,7 +48,7 @@ export default async function SettingsPage() {
         </Link>
 
         <h1 className='text-4xl font-black tracking-tighter text-black uppercase'>
-          Настройки · {user.displayName ?? user.email}
+          Аккаунт · {user.displayName ?? user.email}
         </h1>
 
         <ChangePasswordForm />

@@ -1,6 +1,6 @@
 'use client';
 
-import { Sparkles } from 'lucide-react';
+import { Star } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 
 import { createClient } from '@/shared/api/go/client';
@@ -42,7 +42,7 @@ export const RecommendationsSection = ({
   return (
     <div className='mb-8 -rotate-1 border-4 border-black bg-purple-400 p-4 shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]'>
       <p className='brutal-font mb-3 flex items-center gap-2 text-lg font-black text-black uppercase'>
-        <Sparkles className='recommendation-star h-5 w-5 fill-yellow-400 text-yellow-400' />{' '}
+        <Star className='recommendation-star h-5 w-5 fill-yellow-400 text-yellow-400' />{' '}
         Рекомендуем из вашего списка
       </p>
       <div className='flex gap-3 overflow-x-auto pb-1'>

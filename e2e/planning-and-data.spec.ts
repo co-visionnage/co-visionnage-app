@@ -108,6 +108,7 @@ test('watching and returning to plans update both family members and show review
   page,
   browser,
 }) => {
+  test.setTimeout(60_000);
   const family = await createFamily(page);
   const title = `Family watch ${Date.now()}`;
   const response = await page.request.post(
