@@ -19,6 +19,26 @@ jobs:
       - run: pnpm exec eslint .
       - run: pnpm test
 
+  browser-ui:
+    runs-on: ubuntu-latest
+    needs: checks
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium webkit
+      - run: pnpm exec playwright test --config playwright.ui.config.ts
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: browser-ui-traces
+          path: test-results
+          retention-days: 7
+
   e2e:
     runs-on: ubuntu-latest
     needs: checks
@@ -124,7 +144,7 @@ jobs:
   #   NEXT_PUBLIC_VAPID_PUBLIC_KEY, STORAGE_PUBLIC_URL (необязательны).
   publish:
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-    needs: [checks, e2e]
+    needs: [checks, e2e, browser-ui]
     permissions:
       contents: read
       packages: write
