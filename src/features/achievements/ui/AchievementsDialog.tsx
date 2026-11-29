@@ -1,6 +1,18 @@
 'use client';
 
-import { Flame, Trophy } from 'lucide-react';
+import {
+  Clapperboard,
+  Clock,
+  Crown,
+  Film,
+  Flame,
+  LockKeyhole,
+  Orbit,
+  Popcorn,
+  Rocket,
+  Trophy,
+  Zap,
+} from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { createClient } from '@/shared/api/go/client';
@@ -14,6 +26,38 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/shared/ui/lib';
+
+const BADGES = {
+  'first-watch': { Icon: Clapperboard, color: 'bg-cyan-300' },
+  'watched-10': { Icon: Popcorn, color: 'bg-yellow-300' },
+  'watched-25': { Icon: Film, color: 'bg-pink-300' },
+  'watched-50': { Icon: Crown, color: 'bg-purple-300' },
+  'hours-10': { Icon: Clock, color: 'bg-cyan-300' },
+  'hours-50': { Icon: Rocket, color: 'bg-orange-300' },
+  'hours-100': { Icon: Orbit, color: 'bg-purple-300' },
+  'streak-4-weeks': { Icon: Zap, color: 'bg-lime-300' },
+  'streak-12-weeks': { Icon: Flame, color: 'bg-orange-300' },
+};
+
+function AchievementBadge({ id, unlocked }: { id: string; unlocked: boolean }) {
+  const { Icon, color } = BADGES[id as keyof typeof BADGES] ?? {
+    Icon: Trophy,
+    color: 'bg-yellow-300',
+  };
+  return (
+    <div
+      className={`relative flex h-16 w-16 shrink-0 -rotate-6 items-center justify-center border-4 border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] ${unlocked ? color : 'bg-gray-200'}`}
+    >
+      <Icon aria-hidden className='h-9 w-9 text-black' strokeWidth={2.5} />
+      {!unlocked && (
+        <LockKeyhole
+          aria-label='Пока закрыто'
+          className='absolute -right-2 -bottom-2 h-6 w-6 border-2 border-black bg-white p-0.5'
+        />
+      )}
+    </div>
+  );
+}
 
 interface AchievementsDialogProperties {
   familyId: string;
@@ -82,23 +126,46 @@ export const AchievementsDialog = ({
               {data.achievements.map((achievement) => (
                 <div
                   key={achievement.id}
-                  className={`border-2 border-black p-3 shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] ${
+                  className={`flex items-center gap-4 border-2 border-black p-4 shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] ${
                     achievement.unlocked ? 'bg-lime-300' : 'bg-white opacity-70'
                   }`}
                 >
-                  <div className='flex items-center justify-between gap-2'>
-                    <p className='font-black text-black'>
-                      {achievement.unlocked ? '🏆 ' : '🔒 '}
-                      {achievement.title}
+                  <AchievementBadge
+                    id={achievement.id}
+                    unlocked={achievement.unlocked}
+                  />
+                  <div className='min-w-0 flex-1'>
+                    <div className='flex items-center justify-between gap-2'>
+                      <p className='font-black text-black'>
+                        {achievement.title}
+                      </p>
+                      <span className='text-xs font-bold text-gray-600'>
+                        {Math.min(achievement.progress, achievement.target)}/
+                        {achievement.target}
+                      </span>
+                    </div>
+                    <p className='text-xs font-bold text-gray-600'>
+                      {achievement.description}
                     </p>
-                    <span className='text-xs font-bold text-gray-600'>
-                      {Math.min(achievement.progress, achievement.target)}/
-                      {achievement.target}
-                    </span>
+                    <div
+                      aria-label={achievement.title}
+                      aria-valuemax={achievement.target}
+                      aria-valuemin={0}
+                      aria-valuenow={Math.min(
+                        achievement.progress,
+                        achievement.target,
+                      )}
+                      className='mt-3 h-2 overflow-hidden border border-black bg-white'
+                      role='progressbar'
+                    >
+                      <div
+                        className='h-full bg-purple-500'
+                        style={{
+                          width: `${Math.min(100, (achievement.progress / achievement.target) * 100)}%`,
+                        }}
+                      />
+                    </div>
                   </div>
-                  <p className='text-xs font-bold text-gray-600'>
-                    {achievement.description}
-                  </p>
                 </div>
               ))}
             </div>

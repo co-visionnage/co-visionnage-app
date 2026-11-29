@@ -57,8 +57,7 @@ export async function apiFetch(
 
 async function errorMessage(response: Response) {
   const payload = (await response.json().catch(() => {})) as
-    | { error?: string }
-    | undefined;
+    { error?: string } | undefined;
   return payload?.error ?? `Request failed (${response.status})`;
 }
 

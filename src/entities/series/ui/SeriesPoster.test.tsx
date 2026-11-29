@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import { SeriesPoster } from './SeriesPoster';
@@ -31,6 +31,25 @@ describe('SeriesPoster', () => {
       'src',
       expect.stringContaining('m.media-amazon.com'),
     );
+  });
+
+  it('replaces a failed poster and retries when its URL changes', () => {
+    const { rerender } = render(
+      <SeriesPoster
+        src='https://image.tmdb.org/t/p/w500/missing.jpg'
+        title='Film'
+      />,
+    );
+    fireEvent.error(screen.getByRole('img'));
+    expect(screen.queryByRole('img')).not.toBeInTheDocument();
+    expect(screen.getByText('F')).toBeInTheDocument();
+    rerender(
+      <SeriesPoster
+        src='https://image.tmdb.org/t/p/w500/new.jpg'
+        title='Film'
+      />,
+    );
+    expect(screen.getByRole('img')).toBeInTheDocument();
   });
 
   it('shows "?" for a title with no letters (e.g. an empty string)', () => {

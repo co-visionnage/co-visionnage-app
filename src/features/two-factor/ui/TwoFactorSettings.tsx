@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import {
   confirmTwoFactorAction,
@@ -68,6 +68,7 @@ function BackupCodes({ codes, onDone }: BackupCodesProperties) {
 }
 
 export const TwoFactorSettings = () => {
+  const confirming = useRef(false);
   const client = useMemo(() => createClient(), []);
   const { playClick } = useAppSounds();
   const [isEnabled, setIsEnabled] = useState<boolean>();
@@ -111,25 +112,32 @@ export const TwoFactorSettings = () => {
     setIsPending(false);
   };
 
-  const handleConfirm = async () => {
+  const handleConfirm = async (nextCode = code) => {
+    if (isPending || confirming.current) return;
+    confirming.current = true;
     playClick();
     setIsPending(true);
     setError(undefined);
 
-    const result = await confirmTwoFactorAction(code);
+    try {
+      const result = await confirmTwoFactorAction(nextCode);
 
-    if (result.error) {
-      setError(result.error);
-    } else {
-      setIsEnabled(true);
-      setBackupCodes(result.backupCodes);
-      setBackupCodesRemaining(result.backupCodes?.length ?? 0);
-      setQrCodeDataUrl(undefined);
-      setSecret(undefined);
-      setCode('');
+      if (result.error) {
+        setError(result.error);
+      } else {
+        setIsEnabled(true);
+        setBackupCodes(result.backupCodes);
+        setBackupCodesRemaining(result.backupCodes?.length ?? 0);
+        setQrCodeDataUrl(undefined);
+        setSecret(undefined);
+        setCode('');
+      }
+    } catch {
+      setError('Не удалось подтвердить код');
+    } finally {
+      confirming.current = false;
+      setIsPending(false);
     }
-
-    setIsPending(false);
   };
 
   const handleRegenerate = async () => {
@@ -253,10 +261,17 @@ export const TwoFactorSettings = () => {
             </p>
           ) : undefined}
           <Input
+            autoComplete='one-time-code'
             className='border-2 border-black bg-white font-bold'
+            disabled={isPending}
+            inputMode='numeric'
             placeholder='Код из приложения'
             value={code}
-            onChange={(event) => setCode(event.target.value)}
+            onChange={(event) => {
+              const nextCode = event.target.value.replaceAll(/\s/g, '');
+              setCode(nextCode);
+              if (/^\d{6}$/.test(nextCode)) void handleConfirm(nextCode);
+            }}
           />
           <Button
             className='border-2 border-black bg-lime-400 font-black text-black hover:bg-lime-500 disabled:cursor-not-allowed disabled:opacity-60'

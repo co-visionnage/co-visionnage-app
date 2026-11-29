@@ -37,6 +37,11 @@ const nextConfig: NextConfig = {
   },
   images: {
     remotePatterns: [
+      // TMDB posters returned by the Go movie provider
+      { protocol: 'https', hostname: 'image.tmdb.org' },
+      { protocol: 'https', hostname: 'media.notrecinema.ru' },
+      { protocol: 'https', hostname: 'kinopoiskapiunofficial.tech' },
+      { protocol: 'https', hostname: 'st.kp.yandex.net' },
       // OMDb poster images
       { protocol: 'https', hostname: 'm.media-amazon.com' },
       // Kinopoisk (api.kinopoisk.dev) poster images

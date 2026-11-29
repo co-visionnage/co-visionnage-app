@@ -146,18 +146,8 @@
   animation: brutal-shake 0.1s infinite;
 }
 
-/*
-  Theme system
-  ------------
-  The product's default look is a "brutalist" style baked directly into
-  component markup (thick black borders, hard offset shadows, rotated
-  cards, neon Tailwind background colors). Rather than rewrite every
-  component to consume design tokens, the alternate themes below repaint
-  that same markup globally by targeting the recurring utility classes
-  through attribute selectors on [data-theme]. This is intentionally a
-  broad-strokes v1: some low-traffic screens may still show a rough edge
-  or two, but the three themes are fully usable end to end.
-*/
+/* Alternate themes adapt the existing brutalist utility palette.
+   Keep color overrides scoped to explicit utility classes and theme tokens. */
 
 [data-theme='minimal'] {
   --brutal-surface: #f4f4f5;
@@ -214,44 +204,138 @@
   animation: none !important;
 }
 
+/* Dark palette: neutral cards, tinted panels and consistent readable ink.
+   Exact utility matches avoid accidentally repainting hover variants. */
 [data-theme='dark'] {
-  --brutal-surface: #18181b;
-  --brutal-surface-strong: #27272a;
-  --brutal-ink: #f4f4f5;
+  color-scheme: dark;
+  --background: #101217;
+  --foreground: #edf0f5;
+  --card: #1b1e26;
+  --card-foreground: #edf0f5;
+  --popover: #1b1e26;
+  --popover-foreground: #edf0f5;
+  --border: #454b59;
+  --input: #454b59;
+  --ring: #bef264;
+  --muted: #252a35;
+  --muted-foreground: #b4bbc9;
+  --accent: #303747;
+  --accent-foreground: #edf0f5;
+  --brutal-surface: #1b1e26;
+  --brutal-surface-strong: #252a35;
+  --brutal-ink: #edf0f5;
 }
-
 [data-theme='dark'] body {
-  background-color: #0a0a0b;
+  background: var(--background);
+  color: var(--foreground);
 }
-
-[data-theme='dark'] [class*='bg-white'] {
-  background-color: var(--brutal-surface) !important;
-  color: var(--brutal-ink) !important;
+[data-theme='dark'] :is(.bg-white, .bg-gray-50, .bg-gray-100) {
+  background-color: var(--card) !important;
+  color: var(--foreground);
 }
-
-[data-theme='dark'] [class*='border-black'] {
-  border-color: var(--brutal-ink) !important;
+[data-theme='dark'] :is(.bg-gray-200, .bg-gray-900, .bg-black) {
+  background-color: #252a35 !important;
+  color: var(--foreground);
 }
-
-[data-theme='dark'] [class*='text-black'] {
-  color: var(--brutal-ink) !important;
+[data-theme='dark'] .bg-blue-500 {
+  background-color: var(--background) !important;
 }
-
-[data-theme='dark'] [class*='text-gray-500'],
-[data-theme='dark'] [class*='text-gray-400'] {
-  color: #a1a1aa !important;
+[data-theme='dark'] :is(.border-black, .border-dashed) {
+  border-color: var(--border) !important;
 }
-
-[data-theme='dark'] [class*='bg-gray-200'] {
-  background-color: var(--brutal-surface-strong) !important;
-  color: #71717a !important;
+[data-theme='dark'] :is(.text-black, .text-gray-800, .text-gray-900) {
+  color: var(--foreground) !important;
 }
-
-[data-theme='dark'] [class*='bg-gray-900'] {
-  background-color: #f4f4f5 !important;
-  color: #18181b !important;
+[data-theme='dark']
+  :is(
+    .text-gray-400,
+    .text-gray-500,
+    .text-gray-600,
+    .text-gray-700,
+    [class~='text-black/50'],
+    [class~='text-black/60']
+  ) {
+  color: #b4bbc9 !important;
 }
-
-[data-theme='dark'] [class*='bg-blue-500'] {
-  background-color: #0a0a0b !important;
+[data-theme='dark'] :is(.text-red-600, .text-red-700) {
+  color: #ff939e !important;
+}
+[data-theme='dark']
+  :is(
+    .bg-yellow-50,
+    .bg-yellow-100,
+    .bg-yellow-200,
+    .bg-yellow-300,
+    .bg-yellow-400,
+    .bg-yellow-500
+  ) {
+  background-color: #3d3420 !important;
+}
+[data-theme='dark']
+  :is(.bg-lime-100, .bg-lime-200, .bg-lime-300, .bg-lime-400, .bg-lime-500) {
+  background-color: #2c3c25 !important;
+}
+[data-theme='dark']
+  :is(
+    .bg-cyan-100,
+    .bg-cyan-200,
+    .bg-cyan-300,
+    .bg-cyan-400,
+    .bg-cyan-500,
+    .bg-blue-100,
+    .bg-blue-200,
+    .bg-blue-300,
+    .bg-blue-400
+  ) {
+  background-color: #203943 !important;
+}
+[data-theme='dark']
+  :is(
+    .bg-pink-100,
+    .bg-pink-200,
+    .bg-pink-300,
+    .bg-pink-400,
+    .bg-pink-500,
+    .bg-purple-100,
+    .bg-purple-200,
+    .bg-purple-300,
+    .bg-purple-400,
+    .bg-purple-500,
+    .bg-purple-600
+  ) {
+  background-color: #3c2946 !important;
+}
+[data-theme='dark']
+  :is(
+    .bg-orange-100,
+    .bg-orange-200,
+    .bg-orange-300,
+    .bg-orange-400,
+    .bg-orange-500,
+    .bg-red-100,
+    .bg-red-200,
+    .bg-red-300,
+    .bg-red-400,
+    .bg-red-500
+  ) {
+  background-color: #462a2d !important;
+}
+[data-theme='dark'] [class*='bg-[#'] {
+  background-color: var(--card) !important;
+}
+[data-theme='dark'] :is(button, a):hover {
+  filter: brightness(1.15);
+}
+[data-theme='dark'] :is(input, textarea, select) {
+  color: var(--foreground);
+}
+[data-theme='dark'] :is(input, textarea)::placeholder {
+  color: #9aa4b6;
+}
+[data-theme='dark'] :focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+[data-theme='dark'] [class*='shadow-\['] {
+  box-shadow: 4px 4px 0 #07090d !important;
 }

@@ -12,7 +12,6 @@ import { PickForMeDialog } from '@/features/pick-for-me';
 import { WatchEventsDialog } from '@/features/watch-events';
 import { WatchHistoryDialog } from '@/features/watch-history';
 import { WatchPollDialog } from '@/features/watch-poll';
-import { YearWrappedDialog } from '@/features/year-wrapped';
 import { useAppSounds } from '@/shared/hooks';
 import { FamilyRole, Series } from '@/shared/types';
 import {
@@ -51,7 +50,6 @@ function ToolSection({
 
 export const FamilyToolsMenu = ({
   familyId,
-  familyName,
   currentUserId,
   currentUserRole,
   series,
@@ -93,7 +91,6 @@ export const FamilyToolsMenu = ({
             <AchievementsDialog familyId={familyId} />
             <WatchHistoryDialog familyId={familyId} />
             <ActivityLogDialog familyId={familyId} />
-            <YearWrappedDialog familyId={familyId} familyName={familyName} />
           </ToolSection>
 
           <ToolSection title='Планирование просмотра'>

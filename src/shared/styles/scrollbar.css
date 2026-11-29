@@ -8,3 +8,14 @@
   background: #facc15;
   border: 3px solid black;
 }
+
+[data-theme='dark'] {
+  scrollbar-color: #566174 #151820;
+}
+[data-theme='dark'] ::-webkit-scrollbar-track {
+  background: #151820;
+}
+[data-theme='dark'] ::-webkit-scrollbar-thumb {
+  background: #566174;
+  border-color: #151820;
+}

@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 
 import Link from 'next/link';
 
+import { DeleteAccountButton } from '@/features/account-deletion';
 import {
   ActiveSessions,
   ChangePasswordForm,
@@ -54,6 +55,36 @@ export default async function SettingsPage() {
         <TwoFactorSettings />
         <ActiveSessions />
         <NotificationPreferences />
+        <details className='border-4 border-black bg-white p-5 text-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]'>
+          <summary className='cursor-pointer font-black uppercase'>
+            Данные и управление аккаунтом
+          </summary>
+          <div className='mt-5 grid gap-6'>
+            <section>
+              <h2 className='font-black'>Копия ваших данных</h2>
+              <p className='mt-1 text-sm text-gray-500'>
+                Сериалы, оценки и история просмотров в удобном формате.
+              </p>
+              <div className='mt-3 flex gap-3'>
+                <a
+                  download
+                  className='border-2 border-black bg-lime-300 px-4 py-2 font-black'
+                  href='/api/v1/export/data?format=json'
+                >
+                  Скачать JSON
+                </a>
+                <a
+                  download
+                  className='border-2 border-black bg-cyan-300 px-4 py-2 font-black'
+                  href='/api/v1/export/data?format=csv'
+                >
+                  Скачать CSV
+                </a>
+              </div>
+            </section>
+            <DeleteAccountButton />
+          </div>
+        </details>
       </div>
     </main>
   );

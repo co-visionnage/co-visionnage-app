@@ -1,10 +1,9 @@
 'use client';
 
 import { LogOut, Mail, Settings2, UserPlus } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 
-import { DeleteAccountButton } from '@/features/account-deletion';
 import { PushNotificationToggle } from '@/features/push-notifications';
 import { TwoFactorSettings } from '@/features/two-factor';
 import { createClient } from '@/shared/api/go/client';
@@ -20,6 +19,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/shared/ui/lib';
+import { PasswordInput } from '@/shared/ui/PasswordInput';
 
 interface HeaderProperties {
   userDisplayName?: string;
@@ -57,6 +57,8 @@ export const SeriesHeader = ({
   const [twoFactorChallengeToken, setTwoFactorChallengeToken] =
     useState<string>();
   const [twoFactorCode, setTwoFactorCode] = useState('');
+
+  const verifyingCode = useRef(false);
 
   const normalizedEmail = email.trim().toLowerCase();
   const normalizedDisplayName = displayName.trim();
@@ -126,15 +128,16 @@ export const SeriesHeader = ({
     }
   };
 
-  const handleVerifyTwoFactor = async () => {
-    if (!twoFactorChallengeToken) return;
+  const handleVerifyTwoFactor = async (code = twoFactorCode) => {
+    if (!twoFactorChallengeToken || verifyingCode.current) return;
+    verifyingCode.current = true;
 
     playClick();
     setError(undefined);
     setIsPending(true);
 
     try {
-      await client.auth.verifyTwoFactor(twoFactorChallengeToken, twoFactorCode);
+      await client.auth.verifyTwoFactor(twoFactorChallengeToken, code);
       globalThis.location.reload();
     } catch (verifyError) {
       setError(
@@ -143,6 +146,8 @@ export const SeriesHeader = ({
           : 'Не удалось подтвердить код',
       );
       setIsPending(false);
+    } finally {
+      verifyingCode.current = false;
     }
   };
 
@@ -258,7 +263,7 @@ export const SeriesHeader = ({
                     className='block border-4 border-black bg-yellow-400 p-4 text-center font-black text-black uppercase shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:bg-yellow-300'
                     href='/settings'
                   >
-                    Пароль, сессии и уведомления
+                    Настройки аккаунта
                   </Link>
 
                   <label className='flex items-center justify-between gap-4 border-4 border-black bg-white p-4 font-black text-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]'>
@@ -280,32 +285,6 @@ export const SeriesHeader = ({
                       }
                     />
                   </label>
-
-                  <div className='border-4 border-black bg-white p-4 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]'>
-                    <span className='mb-3 block font-black text-black'>
-                      Скачать мои данные
-                    </span>
-                    <div className='grid grid-cols-2 gap-2'>
-                      <a
-                        download
-                        className='border-2 border-black bg-lime-300 p-2 text-center text-xs font-black text-black hover:bg-lime-400'
-                        href='/api/v1/export/data?format=json'
-                        onClick={() => playClick()}
-                      >
-                        JSON
-                      </a>
-                      <a
-                        download
-                        className='border-2 border-black bg-cyan-300 p-2 text-center text-xs font-black text-black hover:bg-cyan-400'
-                        href='/api/v1/export/data?format=csv'
-                        onClick={() => playClick()}
-                      >
-                        CSV
-                      </a>
-                    </div>
-                  </div>
-
-                  <DeleteAccountButton />
                 </div>
               </DialogContent>
             </Dialog>
@@ -346,10 +325,24 @@ export const SeriesHeader = ({
                     Введите код из приложения-аутентификатора
                   </p>
                   <input
+                    autoComplete='one-time-code'
                     className='h-14 border-4 border-black bg-white px-4 text-center text-lg font-bold outline-none focus:bg-yellow-50'
+                    disabled={isPending}
                     placeholder='Код из приложения или резервный'
                     value={twoFactorCode}
-                    onChange={(event) => setTwoFactorCode(event.target.value)}
+                    onChange={(event) => {
+                      const code = event.target.value.replaceAll(/\s/g, '');
+                      setTwoFactorCode(code);
+                      resetCommonError();
+                      if (
+                        /^\d{6}$/.test(code) ||
+                        /^[abcdefghjkmnpqrstuvwxyz23456789]{5}-?[abcdefghjkmnpqrstuvwxyz23456789]{5}$/i.test(
+                          code,
+                        )
+                      ) {
+                        void handleVerifyTwoFactor(code);
+                      }
+                    }}
                   />
                   {error ? (
                     <p className='border-4 border-black bg-white p-3 text-sm font-black text-red-600'>
@@ -444,7 +437,7 @@ export const SeriesHeader = ({
                     ) : undefined}
 
                     <div className='grid gap-2'>
-                      <input
+                      <PasswordInput
                         required
                         className='h-14 border-4 border-black bg-white px-4 text-lg font-bold outline-none focus:bg-yellow-50'
                         placeholder='Пароль'
@@ -472,7 +465,7 @@ export const SeriesHeader = ({
 
                     {mode === 'register' ? (
                       <div className='grid gap-2'>
-                        <input
+                        <PasswordInput
                           required
                           className='h-14 border-4 border-black bg-white px-4 text-lg font-bold outline-none focus:bg-yellow-50'
                           placeholder='Подтверждение пароля'

@@ -25,6 +25,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/shared/ui/lib';
+import { WatchDatePicker } from './WatchDatePicker';
 
 interface WatchEventsDialogProperties {
   familyId: string;
@@ -59,6 +60,7 @@ export const WatchEventsDialog = ({
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>();
 
+  const [isCreating, setIsCreating] = useState(false);
   const [title, setTitle] = useState('');
   const [scheduledAt, setScheduledAt] = useState('');
   const [seriesId, setSeriesId] = useState<string>('none');
@@ -89,21 +91,34 @@ export const WatchEventsDialog = ({
   }, [isOpen, load]);
 
   const handleCreate = async () => {
+    if (isCreating) return;
+    if (!scheduledAt || new Date(scheduledAt).getTime() <= Date.now()) {
+      setError('Выберите будущее время просмотра');
+      return;
+    }
+    setError(undefined);
+    setIsCreating(true);
     playClick();
-    const result = await createWatchEventAction(
-      familyId,
-      title,
-      scheduledAt,
-      seriesId === 'none' ? undefined : seriesId,
-    );
+    try {
+      const result = await createWatchEventAction(
+        familyId,
+        title,
+        new Date(scheduledAt).toISOString(),
+        seriesId === 'none' ? undefined : seriesId,
+      );
 
-    if (result.error) {
-      setError(result.error);
-    } else {
-      setTitle('');
-      setScheduledAt('');
-      setSeriesId('none');
-      await load();
+      if (result.error) {
+        setError(result.error);
+      } else {
+        setTitle('');
+        setScheduledAt('');
+        setSeriesId('none');
+        await load();
+      }
+    } catch {
+      setError('Не удалось создать встречу');
+    } finally {
+      setIsCreating(false);
     }
   };
 
@@ -217,12 +232,7 @@ export const WatchEventsDialog = ({
             value={title}
             onChange={(event) => setTitle(event.target.value)}
           />
-          <Input
-            className='border-2 border-black bg-white font-bold'
-            type='datetime-local'
-            value={scheduledAt}
-            onChange={(event) => setScheduledAt(event.target.value)}
-          />
+          <WatchDatePicker value={scheduledAt} onChange={setScheduledAt} />
           <Select value={seriesId} onValueChange={setSeriesId}>
             <SelectTrigger className='border-2 border-black bg-white font-bold'>
               <SelectValue />
@@ -238,10 +248,10 @@ export const WatchEventsDialog = ({
           </Select>
           <Button
             className='border-2 border-black bg-lime-400 font-black text-black hover:bg-lime-500 disabled:cursor-not-allowed disabled:opacity-60'
-            disabled={!title.trim() || !scheduledAt}
+            disabled={isCreating || !title.trim() || !scheduledAt}
             onClick={() => void handleCreate()}
           >
-            Запланировать
+            {isCreating ? 'Планируем...' : 'Запланировать'}
           </Button>
         </div>
       </DialogContent>

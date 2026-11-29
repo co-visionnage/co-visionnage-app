@@ -9,6 +9,10 @@ export function ThemeApplier() {
 
   useEffect(() => {
     document.documentElement.dataset.theme = preferences.theme;
+    document.documentElement.classList.toggle(
+      'dark',
+      preferences.theme === 'dark',
+    );
   }, [preferences.theme]);
 
   return <></>;

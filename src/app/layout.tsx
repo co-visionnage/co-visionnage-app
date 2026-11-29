@@ -53,6 +53,7 @@ const RootLayout = ({
   var theme = raw ? JSON.parse(raw).theme : null;
   document.documentElement.dataset.theme =
     theme === 'minimal' || theme === 'dark' ? theme : 'brutal';
+  document.documentElement.classList.toggle('dark', theme === 'dark');
 } catch (error) {
   document.documentElement.dataset.theme = 'brutal';
 }`,

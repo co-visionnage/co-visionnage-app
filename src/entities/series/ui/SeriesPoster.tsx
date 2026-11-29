@@ -1,5 +1,7 @@
+'use client';
+
+import { useMemo, useState } from 'react';
 import Image from 'next/image';
-import { useMemo } from 'react';
 
 const colors = [
   'bg-pink-500',
@@ -16,12 +18,13 @@ export const SeriesPoster = ({
   title: string;
   src?: string;
 }) => {
+  const [failedSource, setFailedSource] = useState<string>();
   const randomColor = useMemo(
     () => colors[Math.abs(title.length) % colors.length],
     [title],
   );
 
-  const hasValidImage = src && src.trim() !== '';
+  const hasValidImage = src && src.trim() !== '' && src !== failedSource;
 
   if (hasValidImage) {
     return (
@@ -31,6 +34,7 @@ export const SeriesPoster = ({
         className='object-cover'
         sizes='(min-width: 768px) 33vw, 100vw'
         src={src}
+        onError={() => setFailedSource(src)}
       />
     );
   }

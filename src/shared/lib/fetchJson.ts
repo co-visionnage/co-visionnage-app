@@ -1,6 +1,5 @@
 export type FetchJsonResult<T> =
-  | { ok: true; data: T }
-  | { ok: false; error: string; status: number };
+  { ok: true; data: T } | { ok: false; error: string; status: number };
 
 const FALLBACK_ERROR = 'Не удалось выполнить запрос. Попробуйте ещё раз.';
 const NETWORK_ERROR = 'Нет соединения с сервером. Попробуйте ещё раз.';
