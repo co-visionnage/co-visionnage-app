@@ -57,10 +57,10 @@ const RootLayout = ({
   var theme = raw ? JSON.parse(raw).theme : null;
   document.documentElement.dataset.cursor = raw && JSON.parse(raw).customCursorEnabled === true ? 'custom' : 'system';
   document.documentElement.dataset.theme =
-    theme === 'brutal' || theme === 'dark' ? theme : 'minimal';
+    theme === 'minimal' || theme === 'dark' ? theme : 'brutal';
   document.documentElement.classList.toggle('dark', theme === 'dark');
 } catch (error) {
-  document.documentElement.dataset.theme = 'minimal';
+  document.documentElement.dataset.theme = 'brutal';
   document.documentElement.dataset.cursor = 'system';
 }`,
           }}

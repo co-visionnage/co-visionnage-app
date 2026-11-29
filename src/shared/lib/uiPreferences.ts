@@ -11,7 +11,7 @@ export const DEFAULT_UI_PREFERENCES: UiPreferences = {
   customCursorEnabled: false,
   soundsEnabled: true,
   confettiEnabled: true,
-  theme: 'minimal',
+  theme: 'brutal',
 };
 
 function normalizeTheme(value: unknown): AppTheme {
