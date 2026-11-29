@@ -1,40 +1,22 @@
 import type {
-  ActivityEntryDto,
-  CommentDto,
-  EventDto,
   FamilyDto,
   HistoryEntryDto,
   MemberDto,
-  PollDto,
-  ProgressDto,
-  ReactionDto,
   RecommendationDto,
   SeriesDto,
 } from './dto';
 import type {
   FamilyAchievements,
-  FamilyActivityEntry,
   FamilyMember,
   FamilyStats,
   Recommendation,
-  SeriesComment,
-  SeriesProgress,
-  SeriesReaction,
-  WatchEvent,
   WatchHistoryEntry,
-  WatchPoll,
 } from '@/shared/types';
 
 import {
-  toActivityEntry,
-  toComment,
-  toEvents,
   toHistoryEntry,
   toMember,
   toMemberships,
-  toPolls,
-  toProgress,
-  toReactions,
   toRecommendation,
   toSeries,
 } from './dto';
@@ -95,44 +77,6 @@ export async function getFamilyMembers(
   return members.map((member) => toMember(member));
 }
 
-export async function getSeriesComments(
-  seriesId: string,
-): Promise<SeriesComment[]> {
-  const user = await requireCurrentUser();
-  const list = await apiJson<CommentDto[]>(`${seriesPath(seriesId)}/comments`);
-  return list.map((dto) => toComment(dto, user.id));
-}
-
-export async function getSeriesReactions(
-  seriesId: string,
-): Promise<SeriesReaction[]> {
-  const user = await requireCurrentUser();
-  const list = await apiJson<ReactionDto[]>(
-    `${seriesPath(seriesId)}/reactions`,
-  );
-  return toReactions(list, user.id);
-}
-
-export async function getSeriesProgress(
-  seriesId: string,
-): Promise<SeriesProgress[]> {
-  const user = await requireCurrentUser();
-  const list = await apiJson<ProgressDto[]>(
-    `${seriesPath(seriesId)}/progress/all`,
-  );
-  return list.map((dto) => toProgress(dto, user.id));
-}
-
-// One request for every series in the family: the home page would otherwise
-// fire a progress request per to-watch title.
-export async function getFamilyProgress(
-  familyId: string,
-): Promise<SeriesProgress[]> {
-  const user = await requireCurrentUser();
-  const list = await apiJson<ProgressDto[]>(`${familyPath(familyId)}/progress`);
-  return list.map((dto) => toProgress(dto, user.id));
-}
-
 export async function getFamilyStats(familyId: string): Promise<FamilyStats> {
   return apiJson<FamilyStats>(`${familyPath(familyId)}/stats`);
 }
@@ -161,34 +105,6 @@ export async function getWatchHistory(
   );
   return {
     entries: page.entries.map((dto) => toHistoryEntry(dto)),
-    hasMore: page.hasMore,
-  };
-}
-
-export async function getFamilyWatchPolls(
-  familyId: string,
-): Promise<WatchPoll[]> {
-  return toPolls(await apiJson<PollDto[]>(`${familyPath(familyId)}/polls`));
-}
-
-export async function getFamilyWatchEvents(
-  familyId: string,
-): Promise<WatchEvent[]> {
-  const user = await requireCurrentUser();
-  const list = await apiJson<EventDto[]>(`${familyPath(familyId)}/events`);
-  return toEvents(list, user.id);
-}
-
-export async function getFamilyActivityLog(
-  familyId: string,
-  offset = 0,
-): Promise<{ entries: FamilyActivityEntry[]; hasMore: boolean }> {
-  const page = await apiJson<{
-    entries: ActivityEntryDto[];
-    hasMore: boolean;
-  }>(`${familyPath(familyId)}/activity?offset=${offset}`);
-  return {
-    entries: page.entries.map((dto) => toActivityEntry(dto)),
     hasMore: page.hasMore,
   };
 }

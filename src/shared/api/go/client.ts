@@ -1,17 +1,11 @@
 import {
   AuthMode,
   FamilyAchievements,
-  FamilyActivityEntry,
   FamilyMember,
   FamilyStats,
   Recommendation,
-  SeriesComment,
-  SeriesProgress,
-  SeriesReaction,
   SeriesStatus,
-  WatchEvent,
   WatchHistoryEntry,
-  WatchPoll,
 } from '@/shared/types';
 
 type LoginPayload = {
@@ -123,37 +117,6 @@ export function createClient() {
 
       return readJson<{ success: true }>(response);
     },
-    async getSeriesComments(seriesId: string) {
-      const response = await fetch(`/api/series/${seriesId}/comments`, {
-        cache: 'no-store',
-      });
-
-      return readJson<{ comments: SeriesComment[] }>(response);
-    },
-    async getSeriesReactions(seriesId: string) {
-      const response = await fetch(`/api/series/${seriesId}/reactions`, {
-        cache: 'no-store',
-      });
-
-      return readJson<{ reactions: SeriesReaction[] }>(response);
-    },
-    async getSeriesProgress(seriesId: string) {
-      const response = await fetch(`/api/series/${seriesId}/progress`, {
-        cache: 'no-store',
-      });
-
-      return readJson<{ progress: SeriesProgress[] }>(response);
-    },
-    async getFamilyProgress(familyId: string) {
-      const response = await fetch(
-        `/api/family/progress?familyId=${familyId}`,
-        {
-          cache: 'no-store',
-        },
-      );
-
-      return readJson<{ progress: SeriesProgress[] }>(response);
-    },
     async getFamilyStats(familyId: string) {
       const response = await fetch(`/api/family/stats?familyId=${familyId}`, {
         cache: 'no-store',
@@ -186,31 +149,6 @@ export function createClient() {
       return readJson<{ history: WatchHistoryEntry[]; hasMore: boolean }>(
         response,
       );
-    },
-    async getFamilyActivityLog(familyId: string, offset = 0) {
-      const response = await fetch(
-        `/api/family/activity?familyId=${familyId}&offset=${offset}`,
-        { cache: 'no-store' },
-      );
-
-      return readJson<{ activity: FamilyActivityEntry[]; hasMore: boolean }>(
-        response,
-      );
-    },
-    async getFamilyWatchPolls(familyId: string) {
-      const response = await fetch(`/api/family/polls?familyId=${familyId}`, {
-        cache: 'no-store',
-      });
-
-      return readJson<{ polls: WatchPoll[] }>(response);
-    },
-    async getFamilyWatchEvents(familyId: string) {
-      const response = await fetch(
-        `/api/family/watch-events?familyId=${familyId}`,
-        { cache: 'no-store' },
-      );
-
-      return readJson<{ events: WatchEvent[] }>(response);
     },
   };
 }

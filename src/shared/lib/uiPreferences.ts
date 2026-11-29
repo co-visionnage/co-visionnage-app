@@ -10,7 +10,7 @@ export const APP_THEMES: AppTheme[] = ['brutal', 'minimal', 'dark'];
 export const DEFAULT_UI_PREFERENCES: UiPreferences = {
   soundsEnabled: true,
   confettiEnabled: true,
-  theme: 'brutal',
+  theme: 'minimal',
 };
 
 function normalizeTheme(value: unknown): AppTheme {

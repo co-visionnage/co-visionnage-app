@@ -15,49 +15,8 @@ async function createFamily(page: Page) {
     data: { name: `Planning ${Date.now()}` },
   });
   expect(response.status()).toBe(201);
-  return (await response.json()) as { id: string };
+  return (await response.json()) as { id: string; inviteCode: string };
 }
-
-test('a watch event preserves the selected local date and time after reload', async ({
-  page,
-}) => {
-  const family = await createFamily(page);
-  await page.goto('/');
-  await page.getByRole('button', { name: 'ИНСТРУМЕНТЫ', exact: true }).click();
-  await page
-    .getByRole('button', { name: 'СОВМЕСТНЫЙ ПРОСМОТР', exact: true })
-    .click();
-  const title = `Совместный сеанс ${Date.now()}`;
-  await page.getByPlaceholder('Название встречи').fill(title);
-  await page.getByRole('button', { name: 'Завтра', exact: true }).click();
-  await page.getByLabel('Время просмотра').fill('21:15');
-  const expected = await page.evaluate(() => {
-    const date = new Date();
-    date.setDate(date.getDate() + 1);
-    date.setHours(21, 15, 0, 0);
-    return date.toISOString();
-  });
-  await page
-    .getByRole('button', { name: 'Запланировать', exact: true })
-    .click();
-  await expect(page.getByText(title, { exact: true })).toBeVisible();
-  const response = await page.request.get(
-    `/api/v1/families/${family.id}/events`,
-  );
-  expect(response.ok()).toBe(true);
-  const events = (await response.json()) as {
-    title: string;
-    scheduledAt: string;
-  }[];
-  const saved = events.find((event) => event.title === title);
-  expect(new Date(saved!.scheduledAt).toISOString()).toBe(expected);
-  await page.reload();
-  await page.getByRole('button', { name: 'ИНСТРУМЕНТЫ', exact: true }).click();
-  await page
-    .getByRole('button', { name: 'СОВМЕСТНЫЙ ПРОСМОТР', exact: true })
-    .click();
-  await expect(page.getByText(title, { exact: true })).toBeVisible();
-});
 
 test('account data controls stay collapsed and export remains available', async ({
   page,
@@ -143,4 +102,71 @@ test('poster optimization works and a failed image can recover on reload', async
       ),
     )
     .toBe(true);
+});
+
+test('watching and returning to plans update both family members and show reviews', async ({
+  page,
+  browser,
+}) => {
+  const family = await createFamily(page);
+  const title = `Family watch ${Date.now()}`;
+  const response = await page.request.post(
+    `/api/v1/families/${family.id}/series`,
+    {
+      data: {
+        title,
+        genres: ['Драма', 'Комедия', 'Фантастика'],
+        mediaType: 'movie',
+      },
+    },
+  );
+  expect(response.status()).toBe(201);
+  const item = (await response.json()) as { id: string };
+  const member = await browser.newPage();
+  try {
+    await registerThroughApi(member, {
+      email: uniqueEmail('e2e-member-review'),
+      name: 'E2E Member',
+    });
+    const joined = await member.request.post('/api/v1/families/join', {
+      data: { inviteCode: family.inviteCode },
+    });
+    expect(joined.ok()).toBe(true);
+    await member.goto('/');
+    await page.goto('/');
+    await page
+      .getByRole('button', { name: 'ПРОСМОТРЕЛИ!', exact: true })
+      .click();
+    await page.getByPlaceholder('ЧТО ДУМАЕТЕ?').fill('Отзыв первого участника');
+    await page
+      .getByRole('button', { name: 'СОХРАНИТЬ В ИСТОРИЮ!', exact: true })
+      .click();
+    await page.getByRole('tab', { name: /СМОТРЕЛИ/ }).click();
+    await member.getByRole('tab', { name: /СМОТРЕЛИ/ }).click();
+    await expect(
+      member.getByText('Отзыв первого участника', { exact: true }),
+    ).toBeVisible({ timeout: 15_000 });
+    await expect(
+      member.getByText('E2E Planning', { exact: false }).last(),
+    ).toBeVisible();
+    const review = await member.request.patch(`/api/v1/series/${item.id}`, {
+      data: { rating: 3, comment: 'Отзыв второго участника' },
+    });
+    expect(review.ok()).toBe(true);
+    await expect(
+      page.getByText('Отзыв второго участника', { exact: true }),
+    ).toBeVisible({ timeout: 15_000 });
+    await expect(
+      page.getByText('Отзыв первого участника', { exact: true }),
+    ).toBeVisible();
+    await member
+      .getByRole('button', { name: 'ВЕРНУТЬ В ПЛАНЫ', exact: true })
+      .click();
+    await page.getByRole('tab', { name: /ХОТИМ/ }).click();
+    await expect(
+      page.getByText(title.toUpperCase(), { exact: true }),
+    ).toBeVisible({ timeout: 15_000 });
+  } finally {
+    await member.context().close();
+  }
 });

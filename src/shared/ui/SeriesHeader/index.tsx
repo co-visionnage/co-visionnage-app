@@ -5,7 +5,6 @@ import { useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 
 import { PushNotificationToggle } from '@/features/push-notifications';
-import { TwoFactorSettings } from '@/features/two-factor';
 import { createClient } from '@/shared/api/go/client';
 import { useAppSounds, useUiPreferences } from '@/shared/hooks';
 import { AppTheme, AuthMode } from '@/shared/types';
@@ -188,13 +187,13 @@ export const SeriesHeader = ({
       : undefined;
 
   return (
-    <header className='brutal-font mb-12 flex flex-col items-center justify-between gap-6 md:flex-row md:items-start'>
+    <header className='site-header brutal-font mb-12 flex flex-col items-center justify-between gap-6 md:flex-row md:items-start'>
       <div className='-rotate-2 transform border-4 border-black bg-lime-400 p-6 shadow-[10px_10px_0px_0px_rgba(0,0,0,1)] transition-transform hover:rotate-0'>
         <h1 className='text-4xl font-black tracking-tighter text-black uppercase md:text-6xl'>
-          НАШИ СЕРИАЛЫ
+          Наши сериалы
         </h1>
         <div className='mt-2 inline-block rotate-3 border-2 border-black bg-pink-500 px-4 py-1 font-bold shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]'>
-          ОТСЛЕЖИВАЕМ ВСЁ ВМЕСТЕ!
+          Фильмы и сериалы для вашей семьи
         </div>
       </div>
 
@@ -216,6 +215,7 @@ export const SeriesHeader = ({
             <Dialog>
               <DialogTrigger asChild>
                 <Button
+                  aria-label='Настройки интерфейса'
                   className='border-2 border-black bg-cyan-300 p-2 shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] transition-all hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-none'
                   onClick={() => playClick()}
                 >
@@ -256,8 +256,6 @@ export const SeriesHeader = ({
                   </div>
 
                   <PushNotificationToggle />
-
-                  <TwoFactorSettings />
 
                   <Link
                     className='block border-4 border-black bg-yellow-400 p-4 text-center font-black text-black uppercase shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:bg-yellow-300'

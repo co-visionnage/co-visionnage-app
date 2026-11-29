@@ -22,7 +22,6 @@ import {
   FamilyRole,
   Series,
   SeriesData,
-  SeriesProgress,
 } from '@/shared/types';
 import {
   EmptyState,
@@ -61,35 +60,8 @@ const SeriesTracker = ({
   const { preferences } = useUiPreferences();
   const [isLoading, setIsLoading] = useState(false);
   const [series, setSeries] = useState<Series[]>(initialSeries);
-  const [progressBySeriesId, setProgressBySeriesId] = useState<
-    Map<string, SeriesProgress[]>
-  >(new Map());
   const [isInviteCopied, setIsInviteCopied] = useState(false);
 
-  // One request for every series' progress instead of each card's
-  // EpisodeProgressControl fetching its own — a family with dozens of
-  // to-watch titles would otherwise fire that many HTTP requests (and DB
-  // transactions) on a single render.
-  const loadProgress = useCallback(async () => {
-    try {
-      const response = await client.getFamilyProgress(family.id);
-      const next = new Map<string, SeriesProgress[]>();
-      for (const entry of response.progress) {
-        const bucket = next.get(entry.seriesId) ?? [];
-        bucket.push(entry);
-        next.set(entry.seriesId, bucket);
-      }
-      setProgressBySeriesId(next);
-    } catch (error) {
-      console.error('SeriesTracker: error loading family progress', error);
-    }
-  }, [client, family.id]);
-
-  // initialSeries comes from the server component's own SSR fetch on every
-  // navigation/reload, so it's already current at mount — loadSeries only
-  // needs to run again after a mutation (see runAndRefresh below), not here.
-  // Progress isn't part of that SSR payload, so it does need an initial
-  // client-side fetch.
   const loadSeries = useCallback(async () => {
     setIsLoading(true);
 
@@ -105,9 +77,22 @@ const SeriesTracker = ({
   }, [client, family.id]);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- fetches data from the server when it is needed, not derived from render state
-    void loadProgress();
-  }, [loadProgress]);
+    const refresh = () => {
+      if (document.visibilityState !== 'visible') return;
+      void client
+        .getFamilySeries(family.id)
+        .then((response) => {
+          setSeries(response.series as Series[]);
+        })
+        .catch(() => {});
+    };
+    const interval = setInterval(refresh, 10_000);
+    globalThis.addEventListener('focus', refresh);
+    return () => {
+      clearInterval(interval);
+      globalThis.removeEventListener('focus', refresh);
+    };
+  }, [client, family.id]);
 
   const [searchTerm, setSearchTerm] = useState('');
   const [genreFilter, setGenreFilter] = useState('all');
@@ -261,7 +246,7 @@ const SeriesTracker = ({
   return (
     <div className='brutal-font relative min-h-screen w-full overflow-x-hidden bg-blue-500 font-sans'>
       <div
-        className='pointer-events-none fixed inset-0 z-0 opacity-60'
+        className='catalog-decoration pointer-events-none fixed inset-0 z-0 opacity-60'
         style={{
           backgroundImage: "url('/images/clouds.png')",
           backgroundRepeat: 'no-repeat',
@@ -364,12 +349,10 @@ const SeriesTracker = ({
                   <ToWatchCard
                     key={show.id}
                     index={index}
-                    progress={progressBySeriesId.get(show.id) ?? []}
                     series={show}
                     onDelete={handleDelete}
                     onEdit={handleEdit}
                     onMarkWatched={handleMarkWatched}
-                    onProgressChange={loadProgress}
                   />
                 ))}
               </div>

@@ -13,7 +13,6 @@ vi.mock('@/shared/api/go/client', () => ({
 vi.mock('@/features/push-notifications', () => ({
   PushNotificationToggle: () => {},
 }));
-vi.mock('@/features/two-factor', () => ({ TwoFactorSettings: () => {} }));
 vi.mock('@/shared/hooks', () => ({
   useAppSounds: () => ({ playClick: vi.fn() }),
   useUiPreferences: () => ({ preferences: { theme: 'brutal' } }),

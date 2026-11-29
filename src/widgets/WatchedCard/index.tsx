@@ -2,7 +2,7 @@ import { Link2, RotateCcw, SquarePen } from 'lucide-react';
 import NextLink from 'next/link';
 
 import { SeriesCard } from '@/entities/series';
-import { SeriesDiscussionDialog } from '@/features/discuss-series';
+import { SeriesReviews } from '@/entities/series/ui/SeriesReviews';
 import { EditSeriesDialog } from '@/features/edit-series';
 import { useAppSounds } from '@/shared/hooks';
 import { Series, SeriesData } from '@/shared/types';
@@ -74,7 +74,7 @@ export const WatchedCard = ({
     >
       <div className='flex flex-col gap-4'>
         <div className='flex flex-wrap gap-2'>
-          {series.genres.map((g) => (
+          {series.genres.slice(0, 2).map((g) => (
             <Badge
               key={g}
               className='brutal-font border-2 border-black bg-black font-bold text-pink-400'
@@ -90,23 +90,7 @@ export const WatchedCard = ({
           )}
         </div>
 
-        {series.comment && (
-          <div className='rotate-1 border-2 border-black bg-lime-400 p-3 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]'>
-            <p className='brutal-font mb-1 text-[10px] font-black text-black uppercase'>
-              Ваш отзыв:
-            </p>
-            <div className='border-2 border-black bg-cyan-300 p-2'>
-              <p className='brutal-font text-sm leading-tight font-bold text-black'>
-                {series.comment}
-              </p>
-            </div>
-          </div>
-        )}
-
-        <SeriesDiscussionDialog
-          seriesId={series.id}
-          seriesTitle={series.title}
-        />
+        <SeriesReviews series={series} />
       </div>
     </SeriesCard>
   );

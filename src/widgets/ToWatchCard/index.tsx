@@ -2,14 +2,9 @@ import { Link2, SquarePen } from 'lucide-react';
 import NextLink from 'next/link';
 
 import { SeriesCard } from '@/entities/series';
-import {
-  EditSeriesDialog,
-  EpisodeProgressControl,
-  MarkWatchedDialog,
-  SeriesDiscussionDialog,
-} from '@/features';
+import { EditSeriesDialog, MarkWatchedDialog } from '@/features';
 import { useAppSounds } from '@/shared/hooks';
-import { Series, SeriesData, SeriesProgress } from '@/shared/types';
+import { Series, SeriesData } from '@/shared/types';
 import { Badge, Button } from '@/shared/ui/lib';
 
 interface ToWatchCardProperties {
@@ -17,8 +12,6 @@ interface ToWatchCardProperties {
   onDelete: (id: string) => void;
   onEdit: (id: string, data: Partial<SeriesData>) => void;
   onMarkWatched: (id: string, rating: number, comment: string) => void;
-  onProgressChange: () => void;
-  progress: SeriesProgress[];
   series: Series;
 }
 
@@ -27,8 +20,6 @@ export const ToWatchCard = ({
   onDelete,
   onEdit,
   onMarkWatched,
-  onProgressChange,
-  progress,
   series,
 }: ToWatchCardProperties) => {
   const { playClick } = useAppSounds();
@@ -74,7 +65,7 @@ export const ToWatchCard = ({
       onDelete={() => onDelete(series.id)}
     >
       <div className='flex flex-wrap gap-2'>
-        {series.genres.map((genre) => (
+        {series.genres.slice(0, 2).map((genre) => (
           <Badge
             key={genre}
             className='brutal-font border-2 border-black bg-black font-bold text-lime-300'
@@ -83,15 +74,6 @@ export const ToWatchCard = ({
           </Badge>
         ))}
       </div>
-
-      {series.mediaType === 'movie' ? undefined : (
-        <EpisodeProgressControl
-          progress={progress}
-          series={series}
-          onProgressChange={onProgressChange}
-        />
-      )}
-      <SeriesDiscussionDialog seriesId={series.id} seriesTitle={series.title} />
     </SeriesCard>
   );
 };

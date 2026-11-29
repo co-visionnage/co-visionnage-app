@@ -150,75 +150,114 @@
    Keep color overrides scoped to explicit utility classes and theme tokens. */
 
 [data-theme='minimal'] {
-  --brutal-surface: #f4f4f5;
-  --brutal-surface-strong: #e4e4e7;
-  --brutal-ink: #18181b;
+  color-scheme: light;
+  --background: #f5f6f8;
+  --foreground: #172033;
+  --card: #ffffff;
+  --card-foreground: #172033;
+  --popover: #ffffff;
+  --popover-foreground: #172033;
+  --border: #cbd1db;
+  --input: #cbd1db;
+  --muted: #edf0f5;
+  --muted-foreground: #526077;
+  --accent: #e2ebfb;
+  --accent-foreground: #23467e;
+  --ring: #2563eb;
 }
-
-[data-theme='minimal'] .brutal-font,
-[data-theme='minimal'] [class*='font-black'] {
-  font-weight: 600 !important;
+[data-theme='minimal'] body {
+  background: var(--background);
+  color: var(--foreground);
+}
+[data-theme='minimal']
+  :is(.brutal-font, [class*='font-black'], [class*='font-bold']) {
+  font-family: var(--font-geist-sans), sans-serif;
+  font-weight: 500 !important;
   letter-spacing: normal !important;
 }
-
-[data-theme='minimal'] [class*='border-4'],
-[data-theme='minimal'] [class*='border-2'],
-[data-theme='minimal'] [class*='border-\['] {
+[data-theme='minimal'] :is(h1, h2, h3, summary) {
+  font-weight: 600 !important;
+  text-transform: none !important;
+}
+[data-theme='minimal']
+  :is([class*='border-4'], [class*='border-2'], [class*='border-\[']) {
   border-width: 1px !important;
   border-radius: 0.75rem !important;
 }
-
 [data-theme='minimal'] [class*='border-black'] {
   border-color: var(--border) !important;
 }
-
-[data-theme='minimal'] [class*='shadow-\['] {
-  box-shadow: 0 1px 3px rgb(0 0 0 / 8%) !important;
+[data-theme='minimal'] [class*='shadow-'] {
+  box-shadow: none !important;
 }
-
-[data-theme='minimal'] [class*='rotate-'] {
-  transform: none !important;
+[data-theme='minimal'] :is([class*='rotate-'], [class*='scale-']) {
+  rotate: 0deg !important;
+  scale: 1 !important;
 }
-
-[data-theme='minimal'] [class*='bg-yellow-'],
-[data-theme='minimal'] [class*='bg-lime-'],
-[data-theme='minimal'] [class*='bg-pink-'],
-[data-theme='minimal'] [class*='bg-cyan-'],
-[data-theme='minimal'] [class*='bg-orange-'],
-[data-theme='minimal'] [class*='bg-purple-'],
-[data-theme='minimal'] [class*='bg-blue-'] {
-  background-color: var(--brutal-surface) !important;
+[data-theme='minimal']
+  :is(
+    [class*='bg-yellow-'],
+    [class*='bg-lime-'],
+    [class*='bg-pink-'],
+    [class*='bg-cyan-'],
+    [class*='bg-orange-'],
+    [class*='bg-purple-'],
+    [class*='bg-blue-'],
+    .bg-black
+  ) {
+  background-color: var(--card) !important;
   background-image: none !important;
-  color: var(--brutal-ink) !important;
+  color: var(--foreground) !important;
 }
-
-[data-theme='minimal'] [class*='text-yellow-'],
-[data-theme='minimal'] [class*='text-pink-'],
-[data-theme='minimal'] [class*='text-cyan-'],
-[data-theme='minimal'] [class*='text-lime-'],
-[data-theme='minimal'] [class*='text-purple-'] {
-  color: var(--brutal-ink) !important;
+[data-theme='minimal'] .bg-blue-500 {
+  background-color: var(--background) !important;
 }
-
+[data-theme='minimal']
+  :is(
+    [class*='text-yellow-'],
+    [class*='text-pink-'],
+    [class*='text-cyan-'],
+    [class*='text-lime-'],
+    [class*='text-purple-'],
+    .text-black
+  ) {
+  color: var(--foreground) !important;
+}
+[data-theme='minimal'] :is(button, a)[class*='bg-lime-'],
+[data-theme='minimal'] [role='tab'][data-state='active'] {
+  background-color: #23467e !important;
+  color: #ffffff !important;
+}
+[data-theme='minimal'] :is(button, a, [role='option']):hover {
+  background-color: var(--accent) !important;
+  color: var(--accent-foreground) !important;
+}
+[data-theme='minimal'] :is(button, a)[class*='translate-'] {
+  translate: none !important;
+}
 [data-theme='minimal'] .animate-brutal {
   animation: none !important;
+}
+[data-theme='minimal'] :focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
 }
 
 /* Dark palette: neutral cards, tinted panels and consistent readable ink.
    Exact utility matches avoid accidentally repainting hover variants. */
 [data-theme='dark'] {
   color-scheme: dark;
-  --background: #101217;
-  --foreground: #edf0f5;
-  --card: #1b1e26;
+  --background: #090d14;
+  --foreground: #f8fafc;
+  --card: #1c2533;
   --card-foreground: #edf0f5;
-  --popover: #1b1e26;
+  --popover: #1c2533;
   --popover-foreground: #edf0f5;
-  --border: #454b59;
-  --input: #454b59;
+  --border: #748197;
+  --input: #748197;
   --ring: #bef264;
   --muted: #252a35;
-  --muted-foreground: #b4bbc9;
+  --muted-foreground: #cbd5e1;
   --accent: #303747;
   --accent-foreground: #edf0f5;
   --brutal-surface: #1b1e26;
@@ -258,7 +297,7 @@
     [class~='text-black/70'],
     [class~='text-black/80']
   ) {
-  color: #b4bbc9 !important;
+  color: #cbd5e1 !important;
 }
 [data-theme='dark'] :is(.text-red-600, .text-red-700, .text-red-800) {
   color: #ff939e !important;
@@ -373,4 +412,91 @@
 [data-theme='dark'] :is(input, textarea):disabled {
   background-color: var(--muted);
   color: var(--muted-foreground);
+}
+
+[data-theme] .recommendation-star {
+  color: #facc15 !important;
+  fill: #facc15 !important;
+}
+
+:is([data-theme='minimal'], [data-theme='dark']) .catalog-decoration {
+  display: none;
+}
+:is([data-theme='minimal'], [data-theme='dark']) .site-header {
+  align-items: center;
+  margin-bottom: 2rem;
+  padding-block: 1rem;
+  border-bottom: 1px solid var(--border);
+}
+:is([data-theme='minimal'], [data-theme='dark'])
+  .site-header
+  > div:first-child {
+  border: 0 !important;
+  padding: 0;
+  background: transparent !important;
+}
+:is([data-theme='minimal'], [data-theme='dark']) .site-header h1 {
+  font-size: clamp(1.75rem, 4vw, 2.25rem);
+  line-height: 1.2;
+}
+:is([data-theme='minimal'], [data-theme='dark'])
+  .site-header
+  > div:first-child
+  > div {
+  border: 0 !important;
+  padding: 0;
+  background: transparent !important;
+  color: var(--muted-foreground) !important;
+  font-size: 0.875rem;
+}
+:is([data-theme='minimal'], [data-theme='dark']) .series-filters {
+  padding: 1.25rem;
+}
+:is([data-theme='minimal'], [data-theme='dark'])
+  .series-filters
+  > div:first-child {
+  border: 0 !important;
+  padding: 0;
+  background: transparent !important;
+}
+:is([data-theme='minimal'], [data-theme='dark']) .series-filters h2 {
+  color: var(--foreground) !important;
+  font-size: 1rem;
+}
+:is([data-theme='minimal'], [data-theme='dark']) .filter-field {
+  border: 0 !important;
+  padding: 0;
+  background: transparent !important;
+}
+:is([data-theme='minimal'], [data-theme='dark']) .filter-field > button {
+  background-color: var(--card) !important;
+  color: var(--foreground) !important;
+}
+[data-theme='minimal'] [role='tab'] {
+  background: transparent !important;
+  color: var(--muted-foreground) !important;
+}
+[data-theme='minimal'] [role='tab'][data-state='active'] {
+  background: #23467e !important;
+  color: #fff !important;
+}
+[data-theme='dark'] :is([class*='rotate-'], [class*='scale-']) {
+  rotate: 0deg !important;
+  scale: 1 !important;
+}
+[data-theme='dark'] [class*='shadow-'] {
+  box-shadow: none !important;
+}
+[data-theme='dark'] :is([class*='border-4'], [class*='border-2']) {
+  border-width: 1px !important;
+  border-radius: 0.75rem !important;
+}
+[data-theme='dark'] .brutal-font {
+  font-family: var(--font-geist-sans), sans-serif;
+}
+[data-theme='dark'] [class*='font-black'] {
+  font-weight: 600 !important;
+}
+[data-theme='dark'] .series-filters {
+  background-color: var(--card) !important;
 }

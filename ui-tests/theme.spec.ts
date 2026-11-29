@@ -15,7 +15,7 @@ async function checkLayout(page: Page) {
     .toBe(true);
   await expect(page.locator('body')).toHaveCSS(
     'background-color',
-    'rgb(16, 18, 23)',
+    'rgb(9, 13, 20)',
   );
 }
 
@@ -31,7 +31,7 @@ test('public pages and the registration dialog use the dark palette', async ({
   await page.getByRole('button', { name: 'Регистрация', exact: true }).click();
   await expect(page.getByPlaceholder('Пароль', { exact: true })).toHaveCSS(
     'background-color',
-    'rgb(27, 30, 38)',
+    'rgb(28, 37, 51)',
   );
   await page.getByPlaceholder('Пароль', { exact: true }).fill('short');
   await expect(
@@ -75,9 +75,6 @@ test('family dialogs render their empty states in dark mode', async ({
     'СТАТИСТИКА',
     'АЧИВКИ',
     'ИСТОРИЯ',
-    'ЖУРНАЛ',
-    'ЧТО СМОТРИМ?',
-    'СОВМЕСТНЫЙ ПРОСМОТР',
     'ВЫБЕРИ ЗА МЕНЯ',
     'КАЛЕНДАРЬ ЭПИЗОДОВ',
   ]) {

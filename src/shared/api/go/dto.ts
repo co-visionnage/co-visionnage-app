@@ -39,6 +39,7 @@ export type SeriesDto = {
   status: SeriesStatus;
   rating?: number;
   comment?: string;
+  reviews?: Series['reviews'];
   watchedAt?: string;
 };
 
@@ -168,6 +169,7 @@ export function toSeries(dto: SeriesDto): Series {
     status: dto.status,
     rating: dto.rating,
     comment: dto.comment,
+    reviews: dto.reviews,
     dateWatched: dto.watchedAt,
     totalSeasons: dto.totalSeasons,
     totalEpisodes: dto.totalEpisodes,

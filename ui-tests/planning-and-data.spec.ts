@@ -2,23 +2,9 @@ import { expect, test } from '@playwright/test';
 
 import { setDarkTheme, signInFixture } from './support/session';
 
-test('calendar selection and account data controls work at every viewport', async ({
-  page,
-}) => {
+test('account data controls work at every viewport', async ({ page }) => {
   await signInFixture(page);
   await setDarkTheme(page);
-  await page.goto('/');
-  await page.getByRole('button', { name: 'ИНСТРУМЕНТЫ', exact: true }).click();
-  await page
-    .getByRole('button', { name: 'СОВМЕСТНЫЙ ПРОСМОТР', exact: true })
-    .click();
-  await page.getByPlaceholder('Название встречи').fill('Вечер кино');
-  await page.getByRole('button', { name: 'Завтра', exact: true }).click();
-  await page.getByLabel('Время просмотра').fill('21:15');
-  await page
-    .getByRole('button', { name: 'Запланировать', exact: true })
-    .click();
-  await expect(page.getByText('Вечер кино', { exact: true })).toBeVisible();
   await page.goto('/settings');
   const download = page.locator('a[href="/api/v1/export/data?format=json"]');
   await expect(download).not.toBeVisible();

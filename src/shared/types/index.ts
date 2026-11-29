@@ -8,6 +8,12 @@ export interface Series {
   year: number;
   rating?: number;
   comment?: string;
+  reviews?: {
+    userId: string;
+    authorName: string;
+    rating?: number;
+    comment?: string;
+  }[];
   dateWatched?: string;
   status: SeriesStatus;
   image_url?: string | null;

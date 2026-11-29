@@ -54,6 +54,7 @@ export const SeriesCard = ({
   return (
     <Card
       className={`${bgColor} transform border-4 border-black transition-transform hover:scale-105 ${rotation} flex flex-col overflow-hidden shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:rotate-0`}
+      data-testid='series-card'
     >
       <div className='relative h-48 w-full border-b-4 border-black'>
         <SeriesPoster

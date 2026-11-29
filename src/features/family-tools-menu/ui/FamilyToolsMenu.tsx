@@ -5,13 +5,10 @@ import { useState } from 'react';
 
 import { FamilyMembersDialog } from '@/app/_components/FamilyMembersDialog';
 import { AchievementsDialog } from '@/features/achievements';
-import { ActivityLogDialog } from '@/features/activity-log';
 import { EpisodeCalendarDialog } from '@/features/episode-calendar';
 import { FamilyStatsDialog } from '@/features/family-stats';
 import { PickForMeDialog } from '@/features/pick-for-me';
-import { WatchEventsDialog } from '@/features/watch-events';
 import { WatchHistoryDialog } from '@/features/watch-history';
-import { WatchPollDialog } from '@/features/watch-poll';
 import { useAppSounds } from '@/shared/hooks';
 import { FamilyRole, Series } from '@/shared/types';
 import {
@@ -90,21 +87,9 @@ export const FamilyToolsMenu = ({
             <FamilyStatsDialog familyId={familyId} />
             <AchievementsDialog familyId={familyId} />
             <WatchHistoryDialog familyId={familyId} />
-            <ActivityLogDialog familyId={familyId} />
           </ToolSection>
 
           <ToolSection title='Планирование просмотра'>
-            <WatchPollDialog
-              familyId={familyId}
-              toWatchSeries={series.filter(
-                (item) => item.status === 'to-watch',
-              )}
-            />
-            <WatchEventsDialog
-              currentUserId={currentUserId}
-              familyId={familyId}
-              toWatchSeries={toWatchSeries}
-            />
             <PickForMeDialog toWatchSeries={toWatchSeries} />
             <EpisodeCalendarDialog
               series={series}

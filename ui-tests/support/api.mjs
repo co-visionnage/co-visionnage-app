@@ -39,7 +39,7 @@ const server = http.createServer(async (request, response) => {
               id: 'ui-series',
               familyId: family.id,
               title: 'Тестовый фильм',
-              genres: ['Фантастика'],
+              genres: ['Фантастика', 'Драма', 'Приключения'],
               year: 2026,
               imageUrl: '/icons/android-chrome-192x192.png',
               mediaType: 'movie',

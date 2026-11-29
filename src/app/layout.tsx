@@ -21,15 +21,19 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'Наши Сериалы | Брутальный Трекер',
-  description: 'Отслеживаем сериалы вместе',
+  metadataBase: new URL('https://notrecinema.ru'),
+  title: 'Наши Сериалы — фильмы и сериалы вместе',
+  description:
+    'Сохраняйте фильмы и сериалы в общий список, выбирайте, что посмотреть, и делитесь оценками и отзывами с близкими.',
   manifest: '/manifest.json',
   icons: {
+    icon: '/favicon.png',
     apple: '/apple-icon.png',
   },
   openGraph: {
     title: 'Наши Сериалы',
-    description: 'Брутальный трекер для двоих',
+    description:
+      'Общий список фильмов и сериалов, оценки и отзывы для вашей семьи.',
     type: 'website',
   },
 };
@@ -52,10 +56,10 @@ const RootLayout = ({
   var raw = localStorage.getItem('notre-cinema-ui-preferences');
   var theme = raw ? JSON.parse(raw).theme : null;
   document.documentElement.dataset.theme =
-    theme === 'minimal' || theme === 'dark' ? theme : 'brutal';
+    theme === 'brutal' || theme === 'dark' ? theme : 'minimal';
   document.documentElement.classList.toggle('dark', theme === 'dark');
 } catch (error) {
-  document.documentElement.dataset.theme = 'brutal';
+  document.documentElement.dataset.theme = 'minimal';
 }`,
           }}
         />

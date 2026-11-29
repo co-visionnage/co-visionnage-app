@@ -1,15 +1,14 @@
 'use client';
 
 import { RefreshCw, Share2 } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useState } from 'react';
 
 import { SeriesPoster } from '@/entities/series';
-import { EpisodeProgressControl, SeriesDiscussionDialog } from '@/features';
+import { SeriesReviews } from '@/entities/series/ui/SeriesReviews';
 import { checkSeriesUpdatesAction } from '@/shared/actions/season-tracking-postgres';
-import { createClient } from '@/shared/api/go/client';
 import { useAppSounds } from '@/shared/hooks';
 import { toYoutubeEmbedUrl } from '@/shared/lib/youtube';
-import { Series, SeriesProgress } from '@/shared/types';
+import { Series } from '@/shared/types';
 import { Badge, Button } from '@/shared/ui/lib';
 
 interface SeriesDetailViewProperties {
@@ -18,27 +17,10 @@ interface SeriesDetailViewProperties {
 }
 
 export const SeriesDetailView = ({ series }: SeriesDetailViewProperties) => {
-  const client = useMemo(() => createClient(), []);
   const { playClick } = useAppSounds();
   const [isCopied, setIsCopied] = useState(false);
   const [isChecking, setIsChecking] = useState(false);
   const [checkMessage, setCheckMessage] = useState<string | null>();
-  const [progress, setProgress] = useState<SeriesProgress[]>([]);
-
-  const loadProgress = useCallback(async () => {
-    try {
-      const response = await client.getSeriesProgress(series.id);
-      setProgress(response.progress);
-    } catch {
-      // best-effort widget — leave progress empty on failure
-    }
-  }, [client, series.id]);
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- fetches progress from the server on mount, not derived from render state
-    void loadProgress();
-  }, [loadProgress]);
-
   const trailerEmbedUrl = series.trailerUrl
     ? toYoutubeEmbedUrl(series.trailerUrl)
     : undefined;
@@ -113,14 +95,7 @@ export const SeriesDetailView = ({ series }: SeriesDetailViewProperties) => {
           ) : undefined}
         </div>
 
-        {series.comment ? (
-          <div className='border-2 border-black bg-lime-100 p-3'>
-            <p className='mb-1 text-[10px] font-black text-gray-500 uppercase'>
-              Ваш отзыв
-            </p>
-            <p className='font-bold text-black'>{series.comment}</p>
-          </div>
-        ) : undefined}
+        <SeriesReviews series={series} />
 
         {trailerEmbedUrl ? (
           <div className='aspect-video w-full overflow-hidden border-2 border-black'>
@@ -133,14 +108,6 @@ export const SeriesDetailView = ({ series }: SeriesDetailViewProperties) => {
             />
           </div>
         ) : undefined}
-
-        {series.mediaType === 'movie' ? undefined : (
-          <EpisodeProgressControl
-            progress={progress}
-            series={series}
-            onProgressChange={loadProgress}
-          />
-        )}
 
         {series.mediaType === 'series' && series.externalId ? (
           <div className='border-2 border-black bg-purple-100 p-3'>
@@ -161,10 +128,6 @@ export const SeriesDetailView = ({ series }: SeriesDetailViewProperties) => {
             ) : undefined}
           </div>
         ) : undefined}
-        <SeriesDiscussionDialog
-          seriesId={series.id}
-          seriesTitle={series.title}
-        />
       </div>
     </div>
   );

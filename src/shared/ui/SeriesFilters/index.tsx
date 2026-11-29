@@ -39,7 +39,7 @@ export const SeriesFilters = ({
   const { playClick } = useAppSounds();
 
   return (
-    <section className='mb-8 rotate-1 border-4 border-black bg-orange-400 p-6 shadow-[8px_8px_0px_0px_rgba(0,0,0,1)]'>
+    <section className='series-filters mb-8 rotate-1 border-4 border-black bg-orange-400 p-6 shadow-[8px_8px_0px_0px_rgba(0,0,0,1)]'>
       <div className='mb-4 -rotate-1 border-2 border-black bg-purple-500 p-4'>
         <h2 className='text-2xl font-black text-yellow-300'>ПОИСК И ФИЛЬТРЫ</h2>
       </div>
@@ -55,7 +55,14 @@ export const SeriesFilters = ({
         </FilterBox>
 
         <FilterBox className='bg-pink-400' label='Жанр' rotate='-rotate-1'>
-          <Select value={genreFilter} onValueChange={onGenreChange}>
+          <Select
+            value={genreFilter}
+            onOpenChange={() => playClick()}
+            onValueChange={(value) => {
+              playClick();
+              onGenreChange(value);
+            }}
+          >
             <SelectTrigger className='border-2 border-black bg-cyan-300 font-bold'>
               <SelectValue />
             </SelectTrigger>
@@ -71,7 +78,14 @@ export const SeriesFilters = ({
         </FilterBox>
 
         <FilterBox className='bg-purple-400' label='Год'>
-          <Select value={yearFilter} onValueChange={onYearChange}>
+          <Select
+            value={yearFilter}
+            onOpenChange={() => playClick()}
+            onValueChange={(value) => {
+              playClick();
+              onYearChange(value);
+            }}
+          >
             <SelectTrigger className='border-2 border-black bg-orange-300 font-bold'>
               <SelectValue />
             </SelectTrigger>
@@ -87,7 +101,14 @@ export const SeriesFilters = ({
         </FilterBox>
 
         <FilterBox className='bg-yellow-400' label='Рейтинг' rotate='-rotate-1'>
-          <Select value={ratingFilter} onValueChange={onRatingChange}>
+          <Select
+            value={ratingFilter}
+            onOpenChange={() => playClick()}
+            onValueChange={(value) => {
+              playClick();
+              onRatingChange(value);
+            }}
+          >
             <SelectTrigger className='border-2 border-black bg-lime-300 font-bold'>
               <SelectValue />
             </SelectTrigger>
