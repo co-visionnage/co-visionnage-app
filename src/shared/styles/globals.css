@@ -223,7 +223,7 @@
   ) {
   color: var(--foreground) !important;
 }
-[data-theme='minimal'] :is(button, a)[class*='bg-lime-'],
+[data-theme='minimal'] :is(button, a):is(.bg-lime-400, .bg-lime-500),
 [data-theme='minimal'] [role='tab'][data-state='active'] {
   background-color: #23467e !important;
   color: #ffffff !important;
@@ -498,5 +498,12 @@
   font-weight: 600 !important;
 }
 [data-theme='dark'] .series-filters {
+  background-color: var(--card) !important;
+}
+
+[data-theme='dark'] :is(button, a, [role='combobox']) {
+  color: var(--foreground);
+}
+[data-theme='dark'] .series-filters input {
   background-color: var(--card) !important;
 }

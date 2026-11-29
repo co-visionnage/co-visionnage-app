@@ -21,6 +21,12 @@ for (const theme of ['minimal', 'dark']) {
     );
     await page.goto('/');
     await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+    const tabColors = await page
+      .getByRole('tab')
+      .evaluateAll((tabs) =>
+        tabs.map((tab) => getComputedStyle(tab).backgroundColor),
+      );
+    expect(tabColors[0]).not.toBe(tabColors[1]);
     const add = page.getByRole('button', { name: 'ДОБАВИТЬ СЕРИАЛ!' });
     await add.scrollIntoViewIfNeeded();
     const box = await add.boundingBox();
