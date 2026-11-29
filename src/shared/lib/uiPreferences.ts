@@ -8,6 +8,7 @@ export const UI_PREFERENCES_EVENT = 'notre-cinema-ui-preferences-changed';
 export const APP_THEMES: AppTheme[] = ['brutal', 'minimal', 'dark'];
 
 export const DEFAULT_UI_PREFERENCES: UiPreferences = {
+  customCursorEnabled: false,
   soundsEnabled: true,
   confettiEnabled: true,
   theme: 'minimal',
@@ -33,6 +34,7 @@ export function readUiPreferences(): UiPreferences {
     const parsed = JSON.parse(rawValue) as Partial<UiPreferences>;
 
     return {
+      customCursorEnabled: parsed.customCursorEnabled === true,
       soundsEnabled:
         parsed.soundsEnabled ?? DEFAULT_UI_PREFERENCES.soundsEnabled,
       confettiEnabled:

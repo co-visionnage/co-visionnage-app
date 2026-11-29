@@ -217,6 +217,7 @@ export type FamilyActivityEntry = {
 export type AppTheme = 'brutal' | 'minimal' | 'dark';
 
 export type UiPreferences = {
+  customCursorEnabled: boolean;
   soundsEnabled: boolean;
   confettiEnabled: boolean;
   theme: AppTheme;

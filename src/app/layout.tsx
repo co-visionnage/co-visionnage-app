@@ -55,11 +55,13 @@ const RootLayout = ({
             __html: `try {
   var raw = localStorage.getItem('notre-cinema-ui-preferences');
   var theme = raw ? JSON.parse(raw).theme : null;
+  document.documentElement.dataset.cursor = raw && JSON.parse(raw).customCursorEnabled === true ? 'custom' : 'system';
   document.documentElement.dataset.theme =
     theme === 'brutal' || theme === 'dark' ? theme : 'minimal';
   document.documentElement.classList.toggle('dark', theme === 'dark');
 } catch (error) {
   document.documentElement.dataset.theme = 'minimal';
+  document.documentElement.dataset.cursor = 'system';
 }`,
           }}
         />

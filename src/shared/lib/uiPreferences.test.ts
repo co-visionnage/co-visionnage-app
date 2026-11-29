@@ -20,6 +20,7 @@ describe('uiPreferences', () => {
 
     it('returns the stored value written by writeUiPreferences', () => {
       const custom = {
+        customCursorEnabled: true,
         soundsEnabled: false,
         confettiEnabled: false,
         theme: 'dark' as const,
@@ -64,6 +65,7 @@ describe('uiPreferences', () => {
       window.addEventListener(UI_PREFERENCES_EVENT, listener);
 
       const next = {
+        customCursorEnabled: true,
         soundsEnabled: false,
         confettiEnabled: true,
         theme: 'minimal' as const,

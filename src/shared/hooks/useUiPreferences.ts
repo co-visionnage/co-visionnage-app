@@ -52,6 +52,9 @@ export function useUiPreferences() {
 
   return {
     preferences,
+    setCustomCursorEnabled(nextValue: boolean) {
+      updatePreferences({ ...preferences, customCursorEnabled: nextValue });
+    },
     setSoundsEnabled(nextValue: boolean) {
       updatePreferences({
         ...preferences,

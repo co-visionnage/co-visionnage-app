@@ -41,8 +41,13 @@ export const SeriesHeader = ({
   userEmail,
 }: HeaderProperties) => {
   const { playClick } = useAppSounds();
-  const { preferences, setConfettiEnabled, setSoundsEnabled, setTheme } =
-    useUiPreferences();
+  const {
+    preferences,
+    setConfettiEnabled,
+    setCustomCursorEnabled,
+    setSoundsEnabled,
+    setTheme,
+  } = useUiPreferences();
   const client = useMemo(() => createClient(), []);
 
   const [mode, setMode] = useState<AuthMode>('login');
@@ -254,6 +259,16 @@ export const SeriesHeader = ({
                       ))}
                     </div>
                   </div>
+
+                  <label className='flex items-center justify-between gap-4 border-4 border-black bg-white p-4 font-black text-black'>
+                    <span>Фирменный курсор</span>
+                    <Checkbox
+                      checked={preferences.customCursorEnabled}
+                      onChange={(event) =>
+                        setCustomCursorEnabled(event.target.checked)
+                      }
+                    />
+                  </label>
 
                   <PushNotificationToggle />
 

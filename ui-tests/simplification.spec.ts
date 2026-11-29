@@ -77,3 +77,27 @@ for (const theme of ['minimal', 'dark']) {
     });
   });
 }
+
+test('custom cursor is optional, persists and keeps the button edge clickable', async ({
+  page,
+  isMobile,
+}) => {
+  await signInFixture(page);
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('data-cursor', 'system');
+  await page.getByRole('button', { name: 'Настройки интерфейса' }).click();
+  await page.getByLabel('Фирменный курсор').check({ force: true });
+  await expect(page.locator('html')).toHaveAttribute('data-cursor', 'custom');
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-cursor', 'custom');
+  const add = page.getByRole('button', { name: 'ДОБАВИТЬ СЕРИАЛ!' });
+  if (!isMobile) await expect(add).toHaveCSS('cursor', /2 2, pointer/);
+  await add.scrollIntoViewIfNeeded();
+  const box = await add.boundingBox();
+  await page.mouse.click(box!.x + 3, box!.y + box!.height / 2);
+  await expect(page.getByPlaceholder('ВВЕДИ НАЗВАНИЕ')).toBeVisible();
+  await page.getByRole('button', { name: 'Close', exact: true }).click();
+  await page.getByRole('button', { name: 'Настройки интерфейса' }).click();
+  await page.getByLabel('Фирменный курсор').uncheck({ force: true });
+  await expect(page.locator('html')).toHaveAttribute('data-cursor', 'system');
+});
