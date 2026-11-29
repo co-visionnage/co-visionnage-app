@@ -3,6 +3,8 @@
 import { useMemo, useState } from 'react';
 import Image from 'next/image';
 
+import { reportPosterLoad } from '@/shared/lib/posterTelemetry';
+
 const colors = [
   'bg-pink-500',
   'bg-purple-500',
@@ -34,7 +36,11 @@ export const SeriesPoster = ({
         className='object-cover'
         sizes='(min-width: 768px) 33vw, 100vw'
         src={src}
-        onError={() => setFailedSource(src)}
+        onError={() => {
+          reportPosterLoad(src, 'failed');
+          setFailedSource(src);
+        }}
+        onLoad={() => reportPosterLoad(src, 'loaded')}
       />
     );
   }

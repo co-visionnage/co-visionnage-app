@@ -1,7 +1,9 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { SeriesPoster } from './SeriesPoster';
+
+vi.mock('@/shared/lib/posterTelemetry', () => ({ reportPosterLoad: vi.fn() }));
 
 describe('SeriesPoster', () => {
   it('renders the first letter of the title as a fallback when there is no image', () => {
