@@ -86,7 +86,8 @@ test('custom cursor is optional, persists and keeps the button edge clickable', 
   await page.goto('/');
   await expect(page.locator('html')).toHaveAttribute('data-cursor', 'system');
   await page.getByRole('button', { name: 'Настройки интерфейса' }).click();
-  await page.getByLabel('Фирменный курсор').check({ force: true });
+  await page.getByText('Фирменный курсор', { exact: true }).click();
+  await expect(page.getByLabel('Фирменный курсор')).toBeChecked();
   await expect(page.locator('html')).toHaveAttribute('data-cursor', 'custom');
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-cursor', 'custom');
@@ -98,6 +99,7 @@ test('custom cursor is optional, persists and keeps the button edge clickable', 
   await expect(page.getByPlaceholder('ВВЕДИ НАЗВАНИЕ')).toBeVisible();
   await page.getByRole('button', { name: 'Close', exact: true }).click();
   await page.getByRole('button', { name: 'Настройки интерфейса' }).click();
-  await page.getByLabel('Фирменный курсор').uncheck({ force: true });
+  await page.getByText('Фирменный курсор', { exact: true }).click();
+  await expect(page.getByLabel('Фирменный курсор')).not.toBeChecked();
   await expect(page.locator('html')).toHaveAttribute('data-cursor', 'system');
 });

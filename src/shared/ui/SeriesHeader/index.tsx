@@ -260,15 +260,18 @@ export const SeriesHeader = ({
                     </div>
                   </div>
 
-                  <label className='flex items-center justify-between gap-4 border-4 border-black bg-white p-4 font-black text-black'>
-                    <span>Фирменный курсор</span>
+                  <div className='flex items-center justify-between gap-4 border-4 border-black bg-white p-4 font-black text-black'>
+                    <label className='cursor-pointer' htmlFor='custom-cursor'>
+                      Фирменный курсор
+                    </label>
                     <Checkbox
                       checked={preferences.customCursorEnabled}
+                      id='custom-cursor'
                       onChange={(event) =>
                         setCustomCursorEnabled(event.target.checked)
                       }
                     />
-                  </label>
+                  </div>
 
                   <PushNotificationToggle />
 
