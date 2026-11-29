@@ -23,7 +23,6 @@ import type {
   WatchEvent,
   WatchHistoryEntry,
   WatchPoll,
-  YearWrapped,
 } from '@/shared/types';
 
 import {
@@ -142,13 +141,6 @@ export async function getFamilyAchievements(
   familyId: string,
 ): Promise<FamilyAchievements> {
   return apiJson<FamilyAchievements>(`${familyPath(familyId)}/achievements`);
-}
-
-export async function getYearWrapped(
-  familyId: string,
-  year: number,
-): Promise<YearWrapped> {
-  return apiJson<YearWrapped>(`${familyPath(familyId)}/wrapped?year=${year}`);
 }
 
 export async function getRecommendations(

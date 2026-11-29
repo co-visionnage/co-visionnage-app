@@ -1,6 +1,6 @@
 export type ImportedSeries = {
   externalId: string;
-  source: 'kinopoisk' | 'omdb' | 'trakt' | 'imdb-csv';
+  source: 'kinopoisk' | 'omdb';
   title: string;
   year: number;
   genres: string[];

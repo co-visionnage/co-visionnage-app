@@ -56,53 +56,6 @@ export async function addSeriesAction(
   }
 }
 
-export interface SeriesBulkActionState {
-  error?: string;
-  addedCount?: number;
-}
-
-// Mirrors the API's own cap so an oversized import fails fast with a clear
-// message instead of after uploading the whole payload.
-const MAX_BULK_IMPORT_ITEMS = 500;
-
-// Used by bulk import (Trakt watchlist / IMDb CSV export): one request, one
-// transaction, one activity-log entry and one notification instead of one
-// round trip per title.
-export async function addSeriesBulkAction(
-  familyId: string,
-  items: SeriesData[],
-): Promise<SeriesBulkActionState> {
-  const user = await requireCurrentUser().catch(() => {});
-
-  if (!user) {
-    return { error: 'Не авторизован' };
-  }
-
-  if (items.length === 0) {
-    return { addedCount: 0 };
-  }
-
-  if (items.length > MAX_BULK_IMPORT_ITEMS) {
-    return {
-      error: `Слишком много сериалов за один раз (максимум ${MAX_BULK_IMPORT_ITEMS})`,
-    };
-  }
-
-  try {
-    const result = await apiJson<{ addedCount: number }>(
-      `/families/${encodeURIComponent(familyId)}/series/bulk`,
-      {
-        method: 'POST',
-        body: { items: items.map((item) => toApiSeries(item)) },
-      },
-    );
-
-    return { addedCount: result.addedCount };
-  } catch (error) {
-    return { error: actionErrorMessage(error, 'Ошибка добавления сериалов') };
-  }
-}
-
 export async function deleteAction(id: string): Promise<SeriesActionState> {
   const user = await requireCurrentUser().catch(() => {});
 
