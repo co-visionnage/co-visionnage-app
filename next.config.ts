@@ -40,6 +40,8 @@ const nextConfig: NextConfig = {
       // TMDB posters returned by the Go movie provider
       { protocol: 'https', hostname: 'image.tmdb.org' },
       { protocol: 'https', hostname: 'media.notrecinema.ru' },
+      // Kinopoisk posters may be served by Yandex CDN rather than the API host.
+      { protocol: 'https', hostname: '*.svc.cdn.yandex.net' },
       { protocol: 'https', hostname: 'kinopoiskapiunofficial.tech' },
       { protocol: 'https', hostname: 'st.kp.yandex.net' },
       // OMDb poster images
