@@ -41,7 +41,9 @@ test('poster failures show a fallback and recover on reload', async ({
   await signInFixture(page);
   await page.goto('/');
   const poster = page.getByRole('img', { name: 'Тестовый фильм', exact: true });
-  await poster.scrollIntoViewIfNeeded();
+  await page
+    .getByText('Тестовый фильм'.toUpperCase(), { exact: true })
+    .scrollIntoViewIfNeeded();
   await expect
     .poll(() =>
       poster.evaluate(
@@ -53,11 +55,16 @@ test('poster failures show a fallback and recover on reload', async ({
     route.fulfill({ status: 502, body: 'Unavailable' }),
   );
   await page.reload();
+  await page
+    .getByText('Тестовый фильм'.toUpperCase(), { exact: true })
+    .scrollIntoViewIfNeeded();
   await expect(poster).toHaveCount(0);
   await expect(page.getByText('Т', { exact: true })).toBeVisible();
   await page.unroute('**/_next/image?*');
   await page.reload();
-  await poster.scrollIntoViewIfNeeded();
+  await page
+    .getByText('Тестовый фильм'.toUpperCase(), { exact: true })
+    .scrollIntoViewIfNeeded();
   await expect
     .poll(() =>
       poster.evaluate(
@@ -65,4 +72,11 @@ test('poster failures show a fallback and recover on reload', async ({
       ),
     )
     .toBe(true);
+});
+
+test('adding a series opens its form', async ({ page }) => {
+  await signInFixture(page);
+  await page.goto('/');
+  await page.getByRole('button', { name: 'ДОБАВИТЬ СЕРИАЛ!' }).click();
+  await expect(page.getByPlaceholder('ВВЕДИ НАЗВАНИЕ')).toBeVisible();
 });

@@ -74,11 +74,14 @@ export default defineConfig({
       timeout: 120_000,
     },
     {
-      command: `pnpm exec next dev --webpack -p ${PORT}`,
+      command: `pnpm exec next build --webpack && pnpm exec next start -p ${PORT}`,
       url: baseURL,
-      env: { ...process.env, API_URL: apiURL } as Record<string, string>,
+      env: { ...process.env, API_URL: apiURL, UI_TEST: '1' } as Record<
+        string,
+        string
+      >,
       reuseExistingServer: !process.env.CI,
-      timeout: 120_000,
+      timeout: 180_000,
     },
   ],
 });

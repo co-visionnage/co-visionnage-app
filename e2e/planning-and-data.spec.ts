@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test';
 
 import { registerThroughApi, uniqueEmail } from './support/users';
 
-test.use({ timezoneId: 'Europe/Moscow' });
+test.use({ timezoneId: 'Europe/Moscow', serviceWorkers: 'block' });
 
 async function createFamily(page: Page) {
   await registerThroughApi(page, {
@@ -112,7 +112,9 @@ test('poster optimization works and a failed image can recover on reload', async
   await page.goto('/');
   await optimized;
   const poster = page.getByRole('img', { name: title, exact: true });
-  await poster.scrollIntoViewIfNeeded();
+  await page
+    .getByText(title.toUpperCase(), { exact: true })
+    .scrollIntoViewIfNeeded();
   await expect
     .poll(() =>
       poster.evaluate(
@@ -124,11 +126,16 @@ test('poster optimization works and a failed image can recover on reload', async
     route.fulfill({ status: 502, body: 'Unavailable' }),
   );
   await page.reload();
+  await page
+    .getByText(title.toUpperCase(), { exact: true })
+    .scrollIntoViewIfNeeded();
   await expect(poster).toHaveCount(0);
   await expect(page.getByText('З', { exact: true })).toBeVisible();
   await page.unroute('**/_next/image?*');
   await page.reload();
-  await poster.scrollIntoViewIfNeeded();
+  await page
+    .getByText(title.toUpperCase(), { exact: true })
+    .scrollIntoViewIfNeeded();
   await expect
     .poll(() =>
       poster.evaluate(
