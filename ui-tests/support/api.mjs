@@ -92,7 +92,7 @@ const server = http.createServer(async (request, response) => {
     }
     return send(events.get(session) ?? []);
   }
-  if (url.pathname.endsWith('/activity'))
+  if (url.pathname.endsWith('/activity') || url.pathname.endsWith('/history'))
     return send({ entries: [], hasMore: false });
   if (url.pathname.endsWith('/achievements'))
     return send({

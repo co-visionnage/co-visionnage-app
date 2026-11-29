@@ -28,13 +28,14 @@ export default defineConfig({
       env: { UI_API_PORT: apiPort },
     },
     {
-      command: `pnpm exec next dev --webpack -p ${port}`,
+      command: `pnpm exec next build --webpack && pnpm exec next start -p ${port}`,
       url: `http://localhost:${port}`,
       env: {
         API_URL: `http://127.0.0.1:${apiPort}`,
+        UI_TEST: '1',
         NEXT_TELEMETRY_DISABLED: '1',
       },
-      timeout: 120_000,
+      timeout: 180_000,
     },
   ],
 });

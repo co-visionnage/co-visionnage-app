@@ -6,35 +6,49 @@ test('rapid clicks keep starting real audio playback', async ({
 }) => {
   test.skip(
     browserName === 'webkit' && process.platform === 'win32',
-    'Windows WebKit rejects MP3 playback; Linux CI covers it.',
+    'Windows WebKit does not provide working audio; Linux CI covers playback.',
   );
   await page.addInitScript(() => {
     const audioState = {
-      attempts: 0,
       started: 0,
+      ended: 0,
+      decoded: 0,
+      contexts: 0,
       rejected: [] as string[],
-      allocated: 0,
     };
     Object.assign(globalThis, { audioState });
-    globalThis.Audio = new Proxy(globalThis.Audio, {
+    globalThis.AudioContext = new Proxy(globalThis.AudioContext, {
       construct(target, argumentsList) {
-        const audio = Reflect.construct(
+        const context = Reflect.construct(
           target,
           argumentsList,
-        ) as HTMLAudioElement;
-        audioState.allocated++;
-        const play = audio.play.bind(audio);
-        audio.play = async () => {
-          audioState.attempts++;
+        ) as AudioContext;
+        audioState.contexts++;
+        const decode = context.decodeAudioData.bind(context);
+        context.decodeAudioData = async (data) => {
           try {
-            await play();
-            audioState.started++;
+            const buffer = await decode(data);
+            audioState.decoded++;
+            return buffer;
           } catch (error) {
             audioState.rejected.push((error as Error).name);
             throw error;
           }
         };
-        return audio;
+        const createSource = context.createBufferSource.bind(context);
+        context.createBufferSource = () => {
+          const source = createSource();
+          const start = source.start.bind(source);
+          source.start = (...arguments_) => {
+            start(...arguments_);
+            audioState.started++;
+          };
+          source.addEventListener('ended', () => {
+            audioState.ended++;
+          });
+          return source;
+        };
+        return context;
       },
     });
   });
@@ -59,10 +73,11 @@ test('rapid clicks keep starting real audio playback', async ({
         (
           globalThis as unknown as {
             audioState: {
-              attempts: number;
               started: number;
               rejected: string[];
-              allocated: number;
+              contexts: number;
+              decoded: number;
+              ended: number;
             };
           }
         ).audioState,
@@ -87,7 +102,7 @@ test('rapid clicks keep starting real audio playback', async ({
     })
     .toBeGreaterThan(before.started);
   const after = await readState();
-  expect(after.attempts).toBeGreaterThan(50);
-  expect(after.allocated).toBe(3);
+  expect(after.contexts).toBe(1);
+  expect(after.decoded).toBe(1);
   expect(after.rejected.filter((name) => name !== 'AbortError')).toEqual([]);
 });

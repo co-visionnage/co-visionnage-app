@@ -233,7 +233,8 @@
   background-color: var(--card) !important;
   color: var(--foreground);
 }
-[data-theme='dark'] :is(.bg-gray-200, .bg-gray-900, .bg-black) {
+[data-theme='dark']
+  :is(.bg-gray-200, .bg-gray-300, .bg-gray-400, .bg-gray-900, .bg-black) {
   background-color: #252a35 !important;
   color: var(--foreground);
 }
@@ -253,11 +254,13 @@
     .text-gray-600,
     .text-gray-700,
     [class~='text-black/50'],
-    [class~='text-black/60']
+    [class~='text-black/60'],
+    [class~='text-black/70'],
+    [class~='text-black/80']
   ) {
   color: #b4bbc9 !important;
 }
-[data-theme='dark'] :is(.text-red-600, .text-red-700) {
+[data-theme='dark'] :is(.text-red-600, .text-red-700, .text-red-800) {
   color: #ff939e !important;
 }
 [data-theme='dark']
@@ -272,7 +275,14 @@
   background-color: #3d3420 !important;
 }
 [data-theme='dark']
-  :is(.bg-lime-100, .bg-lime-200, .bg-lime-300, .bg-lime-400, .bg-lime-500) {
+  :is(
+    .bg-lime-100,
+    .bg-lime-200,
+    .bg-lime-300,
+    .bg-lime-400,
+    .bg-lime-500,
+    .bg-lime-600
+  ) {
   background-color: #2c3c25 !important;
 }
 [data-theme='dark']
@@ -296,12 +306,15 @@
     .bg-pink-300,
     .bg-pink-400,
     .bg-pink-500,
+    .bg-purple-50,
     .bg-purple-100,
     .bg-purple-200,
     .bg-purple-300,
     .bg-purple-400,
     .bg-purple-500,
-    .bg-purple-600
+    .bg-purple-600,
+    .bg-purple-700,
+    .bg-pink-600
   ) {
   background-color: #3c2946 !important;
 }
@@ -312,11 +325,14 @@
     .bg-orange-300,
     .bg-orange-400,
     .bg-orange-500,
+    .bg-red-50,
     .bg-red-100,
     .bg-red-200,
     .bg-red-300,
     .bg-red-400,
-    .bg-red-500
+    .bg-red-500,
+    .bg-red-600,
+    .bg-red-700
   ) {
   background-color: #462a2d !important;
 }
@@ -338,4 +354,23 @@
 }
 [data-theme='dark'] [class*='shadow-\['] {
   box-shadow: 4px 4px 0 #07090d !important;
+}
+
+[data-theme='dark'] :is(.text-purple-600, .text-purple-700) {
+  color: #d7b9ff !important;
+}
+[data-theme='dark'] [role='tab'][data-state='active'] {
+  background-color: var(--accent) !important;
+  color: var(--accent-foreground) !important;
+}
+[data-theme='dark'] [role='option'][data-highlighted] {
+  background-color: var(--accent) !important;
+  color: var(--accent-foreground) !important;
+}
+[data-theme='dark'] [role='progressbar'] > div {
+  background-color: #bef264 !important;
+}
+[data-theme='dark'] :is(input, textarea):disabled {
+  background-color: var(--muted);
+  color: var(--muted-foreground);
 }

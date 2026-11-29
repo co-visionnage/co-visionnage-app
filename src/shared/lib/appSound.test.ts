@@ -5,54 +5,86 @@ afterEach(() => {
   vi.resetModules();
 });
 
-describe('app sound pool', () => {
-  it('keeps playing rapid mixed clicks with a bounded number of shared voices', async () => {
-    const instances: {
-      play: ReturnType<typeof vi.fn>;
-      pause: ReturnType<typeof vi.fn>;
-      currentTime: number;
-    }[] = [];
-    vi.stubGlobal(
-      'Audio',
-      class {
-        currentTime = 9;
-        play = vi.fn().mockResolvedValue(undefined);
-        pause = vi.fn();
-        constructor() {
-          instances.push(this);
-        }
-      },
-    );
+function installAudio(state = 'running') {
+  const nodes: {
+    start: ReturnType<typeof vi.fn>;
+    stop: ReturnType<typeof vi.fn>;
+  }[] = [];
+  const resume = vi.fn().mockResolvedValue(undefined);
+  const decode = vi.fn().mockResolvedValue({});
+  const constructor = vi.fn();
+  vi.stubGlobal(
+    'fetch',
+    vi.fn().mockResolvedValue({
+      ok: true,
+      arrayBuffer: async () => new ArrayBuffer(4),
+    }),
+  );
+  vi.stubGlobal(
+    'AudioContext',
+    class {
+      state = state;
+      destination = {};
+      resume = resume;
+      decodeAudioData = decode;
+      constructor() {
+        constructor();
+      }
+      createBufferSource() {
+        const node = {
+          start: vi.fn(),
+          stop: vi.fn(),
+          connect: vi.fn(),
+          disconnect: vi.fn(),
+          playbackRate: { value: 1 },
+        };
+        nodes.push(node);
+        return node;
+      }
+      createGain() {
+        return { gain: { value: 1 }, connect: vi.fn(), disconnect: vi.fn() };
+      }
+    },
+  );
+  return { nodes, resume, decode, constructor };
+}
+
+describe('shared app audio', () => {
+  it('shares one context and two decoded files across rapid mixed clicks', async () => {
+    const audio = installAudio();
     const { playAppSound } = await import('./appSound');
-    for (let index = 0; index < 90; index++) {
+    for (let index = 0; index < 90; index++)
       playAppSound((['click', 'success', 'delete'] as const)[index % 3]);
-    }
-    expect(instances).toHaveLength(9);
+    await vi.waitFor(() => expect(audio.nodes).toHaveLength(90));
+    expect(audio.constructor).toHaveBeenCalledTimes(1);
+    expect(audio.decode).toHaveBeenCalledTimes(2);
     expect(
-      instances.reduce(
-        (total, voice) => total + voice.play.mock.calls.length,
+      audio.nodes.reduce(
+        (count, node) => count + node.stop.mock.calls.length,
         0,
       ),
-    ).toBe(90);
-    expect(instances.every((voice) => voice.currentTime === 0)).toBe(true);
+    ).toBe(82);
+    expect(
+      audio.nodes.every((node) => node.start.mock.calls.length === 1),
+    ).toBe(true);
   });
 
-  it('recovers after rejected playback and never breaks the calling action', async () => {
-    const play = vi
-      .fn()
-      .mockRejectedValueOnce(new Error('blocked'))
-      .mockResolvedValue(undefined);
-    vi.stubGlobal(
-      'Audio',
-      class {
-        pause() {}
-        play = play;
-      },
-    );
+  it('resumes a suspended context on the next user gesture', async () => {
+    const audio = installAudio('suspended');
     const { playAppSound } = await import('./appSound');
     expect(() => playAppSound('click')).not.toThrow();
-    await Promise.resolve();
+    expect(audio.resume).toHaveBeenCalledTimes(1);
+  });
+
+  it('retries a failed download rather than retaining a rejected cache entry', async () => {
+    const audio = installAudio();
+    vi.mocked(fetch).mockRejectedValueOnce(new Error('offline'));
+    const { playAppSound } = await import('./appSound');
     playAppSound('click');
-    expect(play).toHaveBeenCalledTimes(2);
+    await vi.waitFor(() => expect(fetch).toHaveBeenCalledTimes(1));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    playAppSound('click');
+    await vi.waitFor(() => expect(audio.nodes).toHaveLength(1));
+    expect(fetch).toHaveBeenCalledTimes(2);
   });
 });

@@ -29,7 +29,7 @@ const apiUrl = (process.env.API_URL ?? 'http://localhost:8080').replace(
 );
 
 const nextConfig: NextConfig = {
-  output: 'standalone',
+  output: process.env.UI_TEST === '1' ? undefined : 'standalone',
   agentRules: false,
   async rewrites() {
     return [

@@ -1,33 +1,40 @@
 'use client';
 
-import { useTheme } from 'next-themes';
+import type { CSSProperties } from 'react';
+
 import { Toaster as Sonner } from 'sonner';
+
+import { useUiPreferences } from '@/shared/hooks';
 
 type ToasterProperties = React.ComponentProps<typeof Sonner>;
 
 export const Toaster = ({ ...properties }: ToasterProperties) => {
-  const { theme = 'system' } = useTheme();
-
+  const { preferences } = useUiPreferences();
   return (
     <Sonner
       className='toaster group'
-      theme={theme as ToasterProperties['theme']}
+      style={
+        {
+          '--normal-bg': 'var(--card)',
+          '--normal-text': 'var(--card-foreground)',
+          '--normal-border': 'var(--border)',
+        } as CSSProperties
+      }
+      theme={preferences.theme === 'dark' ? 'dark' : 'light'}
       toastOptions={{
         classNames: {
           toast:
-            'group toast !w-full sm:!w-[550px] !flex !items-start !p-6 !rounded-none !border-[4px] !border-black !bg-white !text-black !shadow-[10px_10px_0px_0px_rgba(0,0,0,1)] !opacity-100 !max-w-none',
-          content: '!flex-1 !w-full !max-w-none !block',
+            '!w-full sm:!w-[550px] !flex !items-start !p-5 !rounded-none !border-4 !opacity-100 !max-w-none !shadow-[6px_6px_0px_0px_rgba(0,0,0,0.6)]',
+          content: '!min-w-0 !flex-1 !w-full !block',
           title:
-            '!text-3xl !font-black !leading-none !w-full !block !m-0 !uppercase !tracking-tighter',
+            '!text-xl !font-black !leading-tight !m-0 !uppercase !tracking-tight',
           description:
-            '!text-xl !font-bold !text-black !w-full !block !mt-2 !leading-tight',
-          icon: '!mt-1 !mr-5 !scale-[1.8] !flex-shrink-0',
+            '!text-base !font-bold !mt-2 !leading-tight !text-inherit',
+          icon: '!mt-1 !mr-3 !shrink-0',
           actionButton:
-            '!bg-yellow-400 !text-black !border-[3px] !border-black !rounded-none !shadow-none hover:!bg-yellow-500 !font-black !uppercase !px-6 !py-3 !text-lg',
+            '!bg-primary !text-primary-foreground !border-2 !border-border !rounded-none !font-black !px-4 !py-2',
           cancelButton:
-            '!bg-red-500 !text-white !border-[3px] !border-black !rounded-none !shadow-none !font-black !uppercase !px-6 !py-3 !text-lg',
-          error: '!text-black',
-          success: '!bg-lime-500 !text-black',
+            '!bg-secondary !text-secondary-foreground !border-2 !border-border !rounded-none !font-black !px-4 !py-2',
         },
       }}
       {...properties}

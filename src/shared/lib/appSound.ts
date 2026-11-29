@@ -1,31 +1,61 @@
-// One bounded pool for the entire app, including buttons inside portals.
-// Reuse voices instead of allocating a Howler instance for every mounted hook.
 type SoundKind = 'click' | 'success' | 'delete';
-const voices: Partial<
-  Record<SoundKind, { audio: HTMLAudioElement[]; next: number }>
-> = {};
+let context: AudioContext | undefined;
+const buffers = new Map<string, Promise<AudioBuffer>>();
+const sources = new Set<AudioBufferSourceNode>();
+
 export function playAppSound(kind: SoundKind) {
-  if (typeof Audio === 'undefined') return;
-  const pool = (voices[kind] ??= {
-    audio: Array.from({ length: 3 }, () => {
-      const audio = new Audio(
-        kind === 'success' ? '/sounds/success.mp3' : '/sounds/click.mp3',
-      );
-      audio.preload = 'auto';
-      audio.volume = kind === 'click' ? 0.1 : 0.2;
-      audio.playbackRate = kind === 'delete' ? 0.3 : 1;
-      return audio;
-    }),
-    next: 0,
-  });
-  const audio = pool.audio[pool.next];
-  pool.next = (pool.next + 1) % pool.audio.length;
   try {
-    audio.pause();
-    audio.currentTime = 0;
-    // A rejected autoplay attempt must not poison subsequent user gestures.
-    void Promise.resolve(audio.play()).catch(() => {});
-  } catch {
-    // Sound is optional: a media failure must never cancel the button action.
-  }
+    if (typeof AudioContext === 'undefined') return;
+    if (!context || context.state === 'closed') {
+      context = new AudioContext();
+      buffers.clear();
+    }
+    const activeContext = context;
+    const resumed =
+      activeContext.state === 'running'
+        ? Promise.resolve()
+        : activeContext.resume();
+    const path =
+      kind === 'success' ? '/sounds/success.mp3' : '/sounds/click.mp3';
+    let buffer = buffers.get(path);
+    if (!buffer) {
+      buffer = fetch(path)
+        .then(async (response) => {
+          if (!response.ok) throw new Error('Sound unavailable');
+          return activeContext.decodeAudioData(await response.arrayBuffer());
+        })
+        .catch((error: unknown) => {
+          buffers.delete(path);
+          throw error;
+        });
+      buffers.set(path, buffer);
+    }
+    void Promise.all([resumed, buffer])
+      .then(([, decoded]) => {
+        if (activeContext.state !== 'running' || activeContext !== context)
+          return;
+        if (sources.size >= 8) {
+          const oldest = sources.values().next().value;
+          if (oldest) {
+            sources.delete(oldest);
+            oldest.stop();
+          }
+        }
+        const source = activeContext.createBufferSource();
+        const gain = activeContext.createGain();
+        source.buffer = decoded;
+        source.playbackRate.value = kind === 'delete' ? 0.3 : 1;
+        gain.gain.value = kind === 'click' ? 0.1 : 0.2;
+        source.connect(gain);
+        gain.connect(activeContext.destination);
+        source.onended = () => {
+          sources.delete(source);
+          source.disconnect();
+          gain.disconnect();
+        };
+        sources.add(source);
+        source.start();
+      })
+      .catch(() => {});
+  } catch {}
 }

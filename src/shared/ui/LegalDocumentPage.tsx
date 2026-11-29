@@ -15,8 +15,8 @@ export function LegalDocumentPage({ document }: { document: LegalDocument }) {
           Назад домой
         </Link>
         <div className='mb-8 flex flex-col gap-4 md:flex-row md:items-start md:justify-between'>
-          <div>
-            <h1 className='mb-4 text-4xl font-black uppercase'>
+          <div className='min-w-0'>
+            <h1 className='mb-4 text-3xl font-black [overflow-wrap:anywhere] uppercase sm:text-4xl'>
               {document.title}
             </h1>
             <p className='text-sm font-bold text-gray-700'>

@@ -71,12 +71,18 @@ export const AchievementsDialog = ({
   const [isOpen, setIsOpen] = useState(false);
   const [data, setData] = useState<FamilyAchievements>();
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState('');
 
   const load = useCallback(async () => {
     setIsLoading(true);
+    setError('');
     try {
       const { achievements } = await client.getFamilyAchievements(familyId);
       setData(achievements);
+    } catch (error) {
+      setError(
+        error instanceof Error ? error.message : 'Не удалось загрузить данные',
+      );
     } finally {
       setIsLoading(false);
     }
@@ -107,7 +113,17 @@ export const AchievementsDialog = ({
           </DialogTitle>
         </DialogHeader>
 
-        {isLoading || !data ? (
+        {error ? (
+          <div className='grid gap-3'>
+            <p
+              className='border-2 border-red-600 bg-white p-3 font-bold text-red-700'
+              role='alert'
+            >
+              {error}
+            </p>
+            <Button onClick={() => void load()}>Попробовать снова</Button>
+          </div>
+        ) : isLoading || !data ? (
           <p className='font-black'>Считаем...</p>
         ) : (
           <div className='grid gap-4'>
